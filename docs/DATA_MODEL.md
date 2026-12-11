@@ -1,7 +1,7 @@
 # Datenmodell und Migrationsanforderungen
 
 **Stand:** 11. Dezember 2026  
-**Status:** Produktentscheidungen bestätigt; Feld- und Schnittstellendetails sind Phase-1-Planung.
+**Status:** Produktentscheidungen bestätigt. Kern-Recordtypen und Repository-Verträge sind in `src/domain/` umgesetzt. Die bestehende App wird in Phase 1 noch nicht auf die neue Projektion umgeschaltet.
 
 ## Kernbeziehungen
 
@@ -64,6 +64,8 @@ Vorhandene Speicher:
 
 Die Phase-0-Funktion **Einstellungen → Datensicherung** exportiert dynamisch alle App-Namespaced localStorage-Schlüssel und IndexedDB-Datenbanken. Sie speichert Datenbankschemata, Store-/Indexdefinitionen, Keys und Records und serialisiert `Blob`/`File`-Werte samt SHA-256-Prüfsumme. Sie ist ein Transport-/Wiederherstellungsformat für den aktuellen Bestand, kein neues fachliches Datenmodell oder Phase-1-Repository.
 
+Die implementierte Projektion (`src/domain/migration.ts`) erhält alle vom Adapter gelesenen localStorage-Werte, das vorhandene Konfigurationsbundle und IndexedDB-Datei-Metadaten zusätzlich als Legacy-Payload. Die fachliche Projektion bewahrt bekannte Idea-, Artifact-, Brand Profile-, Agent-, Source-, Topic- und Asset-IDs. Datei-Bytes werden nicht kopiert oder verändert; `Asset.blobRef` zeigt auf den bisherigen Dateischlüssel. Es werden derzeit keine Conversations, Messages, Master Contents oder Publications erzeugt, da der Bestand dafür keine eigenständigen Records enthält. Insbesondere wird kein Master Content aus `Übergeben` oder einem Legacy-Artefakt abgeleitet.
+
 Migration muss insbesondere erhalten:
 
 - Jede Idea-ID, Originaltext, Titel, Themenfeld, Status, Notizen, Links, Zeitstempel, Datei-IDs und vorhandene Kontext-/Profilreferenzen.
@@ -77,3 +79,5 @@ Bestehender Ideenstatus `Übergeben` darf nicht automatisch ein Master Content e
 ## Phase-1-Migrationsschutz
 
 Vor Migration wird über **Einstellungen → Datensicherung** ein vollständiger, wiederherstellbarer Export aller App-Stores angelegt. Der Migrationslauf muss schema-versioniert, wiederholbar oder transaktional und ohne Löschen der Quelle sein. Nach Übernahme werden Counts, IDs, Referenzintegrität und Binärdaten geprüft. Bei Abweichungen wird nicht auf den neuen Bestand umgeschaltet; Wiederherstellung aus dem Backup muss möglich sein.
+
+Die lokale Migration ist ein expliziter Methodenaufruf, nicht Teil des App-Starts. Sie ersetzt atomar nur den separaten Domain-Speicher und hinterlässt alle Legacy-Stores unverändert. Eine erneute Ausführung baut die Projektion mit denselben Record-IDs neu auf. Die App verwendet in dieser Phase weiterhin ihre bisherigen Speicherzugriffe; Umschaltung und Lifecycle-Oberfläche gehören nicht zu Phase 1.

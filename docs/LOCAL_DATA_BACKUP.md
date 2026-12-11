@@ -1,7 +1,7 @@
 # Lokale Anwendungsdaten – Backup und Wiederherstellung
 
 **Stand:** 11. Dezember 2026
-**Status:** Die anwendungsinterne Backup- und Restore-Funktion ist implementiert und mit isolierten Daten geprüft. Der erste vollständige Export der persönlichen Safari-Daten und dessen gesonderte Restore-Prüfung stehen noch aus.
+**Status:** Die anwendungsinterne Backup- und Restore-Funktion ist implementiert und mit isolierten Daten geprüft. Der Nutzer bestätigt den Export der tatsächlichen Anwendungsdaten und die Ablage außerhalb des Git-Repositories. Auf den zusätzlichen manuellen Restore-Test in einem separaten Safari-Profil wird auf ausdrücklichen Nutzerwunsch verzichtet; dieses verbleibende Risiko ist bewusst akzeptiert.
 
 ## Gesicherter Bestand
 
@@ -48,8 +48,10 @@ Der Backup-Dienst wurde außerhalb des Safari-Profils mit künstlichen lokalen D
 - Eine geänderte Binärdatei wurde wegen nicht passender Prüfsumme vor dem Schreiben abgewiesen.
 - Ein simulierter Schreibfehler führte zur automatischen Rücksicherung des vorherigen Testbestands.
 
-Der Test lief gegen vollständig isolierte Fake-Stores und verwendete keine produktiven Browserdaten. Ein vollständiger Produktionsbuild konnte in der aktuellen Ausführungsumgebung nicht gestartet werden; die vollständige TypeScript-Programmprüfung lief fehlerfrei.
+Der Test lief gegen vollständig isolierte Fake-Stores und verwendete keine produktiven Browserdaten. Für Phase 1 ist ein vollständiger Produktionsbuild als Abschlussprüfung vorgeschrieben. Die TypeScript-Prüfung läuft fehlerfrei; der Vite-Build konnte in dieser Ausführungsumgebung wegen einer macOS-Code-Signaturabweichung des nativen Rollup-Moduls nicht fertiggestellt werden. Der Phase-1-Status dazu steht in `DEVELOPMENT_PLAN.md`.
 
-## Phase-0-Abschluss
+## Phase-0-Abschluss und akzeptierte Einschränkung
 
-Die wiederverwendbare Sicherungsfunktion ist vorhanden und ihre Datenintegrität ist mit isolierten Testdaten geprüft. Für die endgültige persönliche Datensicherung bitte jetzt den ersten vollständigen Export aus dem Safari-Profil mit den echten Anwendungsdaten erstellen. Danach die Datei in der Importvorschau erneut validieren und die Wiederherstellung in einem getrennten Safari-Profil mit derselben App-Origin testen. Bei Safari 17 oder neuer lässt sich ein Profil unter **Safari → Einstellungen → Profile** hinzufügen; das Testfenster öffnest du über **Ablage → Neues Fenster → Neues [Testprofil]-Fenster**. Bei älteren Safari-Versionen kannst du ein anderes separates Browserprofil verwenden. Dabei darf ausschließlich das Testprofil überschrieben werden. Die persönlichen Originaldaten im bisherigen Profil bleiben unangetastet.
+Der Nutzer hat den tatsächlichen Datenexport und die externe Ablage bestätigt. Die isolierten technischen Prüfungen decken Export/Import, IDs, Beziehungen, Binärdaten, Prüfsummenvalidierung und Fehler-Rollback ab. Eine zusätzliche Wiederherstellung in einem separaten Safari-Profil wurde nicht durchgeführt. Der Nutzer hat ausdrücklich entschieden, diese Probe vorerst auszulassen und das daraus entstehende Restrisiko zu akzeptieren.
+
+Codex hat die persönliche Backup-Datei nicht eingesehen und kann daher weder ihren konkreten Inhalt noch die Wiederherstellung persönlicher Safari-Daten unabhängig bestätigen. Für die Phase-1-Migration bleiben die Original-Stores unangetastet; die neue Projektion liegt separat in `self-marketing-domain`.

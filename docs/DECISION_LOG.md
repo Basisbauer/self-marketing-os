@@ -21,6 +21,7 @@
 | D-013 | Früher vertikaler Prototyp mit erster echter KI in Phase 4. | Ideenbank-Dialog und strukturierte Aktualisierung sind die erste KI-Strecke. |
 | D-014 | Provider, Modell und technische KI-Architektur folgen in eigenem Auftrag. | Keine Auswahl oder Bindung in den Phasen 0 bis 3. |
 | D-015 | Phase 0 erhält eine dauerhafte anwendungsinterne Backup- und Restore-Funktion. | Portable Datei umfasst App-localStorage und App-IndexedDB samt Binärdaten; Restore validiert vorab, verlangt Bestätigung und sichert den vorherigen Stand. |
+| D-016 | Der Nutzer bestätigt das persönliche Backup außerhalb des Repositorys und akzeptiert den Verzicht auf den separaten Safari-Profil-Restore-Test. | Phase 0 ist zur Fortsetzung freigegeben. Die nicht praktisch geprüfte Wiederherstellung im Safari-Profil bleibt eine dokumentierte, bewusst akzeptierte Einschränkung. |
 
 ## Entwicklungsreihenfolge
 
@@ -34,19 +35,18 @@
 7. Publikationsverwaltung.
 8. Weitergehende Automatisierung und externe Integrationen.
 
-## Phase 0 – Status
+## Phase 0 – Status und Risikoakzeptanz
 
-- GitHub hat den Quellcode im initialen Commit `82162fb`; aktiver Branch ist `feature/repository-architecture`. Codex kann `.git` nicht beschreiben; der Nutzer übernimmt Commit und Push manuell.
+- Die Backup-Implementierung wurde laut Nutzer auf GitHub gesichert; aktiver Branch ist `feature/repository-architecture`. Codex kann `.git` nicht beschreiben; der Nutzer übernimmt Commits und Pushes manuell.
 - Datenmodelle, aktuelle Browser-Schlüssel und Migrationsrisiken sind dokumentiert.
 - Backup/Restore ist unter Einstellungen implementiert und mit isolierten Daten auf localStorage, mehreren IndexedDB-Datenbanken, Binärdateien, IDs/Beziehungen, Prüfsummenfehlern und Rollback geprüft.
-- Der erste persönliche Export im bisherigen Safari-Profil sowie die Wiederherstellungsprüfung in einem getrennten Safari-Testprofil stehen noch aus. Es werden keine Cookies/Anmeldedaten anderer Websites kopiert.
-- Phase-1-Akzeptanzkriterien sind in `docs/DEVELOPMENT_PLAN.md` definiert.
-- Das Phase-1-Refactoring wurde nicht begonnen; die einzige Codeänderung in Phase 0 ist die isolierte Sicherungsfunktion samt UI.
+- Der Nutzer bestätigt Export und geschützte Ablage der tatsächlichen Daten außerhalb von Git. Die separate Safari-Profil-Restore-Probe wird bewusst ausgelassen; der Nutzer akzeptiert dieses Restrisiko.
+- Phase 1 ist gestartet; Ergebnis und Abnahmestatus stehen in `docs/DEVELOPMENT_PLAN.md`. Phase 2 hat nicht begonnen.
 
 ## Noch offene technische Entscheidungen
 
 - KI-Provider, Modell und technische KI-Architektur (separater Auftrag vor Phase 4).
-- Konkrete lokale Adapterschnittstelle und Migrationsimplementation, die im Phase-1-Plan gegen die tatsächlichen Quelldaten geprüft wird.
+- Produktionsbuild und finale Phase-1-Abnahme; in der aktuellen Umgebung scheitert Vite beim Laden des nativen Rollup-Moduls an macOS-Code-Signaturabweichung.
 - Ziel-Datenbank für eine spätere zentrale und geräteübergreifende Nutzung; nicht Teil von Phase 1.
 - Externe Publishing- und Automationsintegrationen (Phase 8, gesonderte Auswahl).
 

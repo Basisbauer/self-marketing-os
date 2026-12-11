@@ -1,7 +1,7 @@
 # Self-Marketing OS – Produktspezifikation
 
 **Stand:** 11. Dezember 2026  
-**Status:** Zielbild und Produktentscheidungen bestätigt; Phase 1 ist noch nicht begonnen.
+**Status:** Zielbild und Produktentscheidungen bestätigt; Phase 0 ist freigegeben. Phase 1 wurde begonnen und wartet vor der Abnahme noch auf einen erfolgreichen vollständigen Produktionsbuild.
 
 ## Produktvision
 
@@ -71,4 +71,4 @@ Diese Interaktion bildet die technische Grundlage für weitere Stufen. Provider,
 
 Der Bereich **Einstellungen → Datensicherung** exportiert App-localStorage und App-IndexedDB als eine portable Datei einschließlich Binärdateien und Beziehungen. Eine validierte Datei kann nach expliziter Bestätigung wiederhergestellt werden; davor wird der aktuelle Bestand gesichert. Erkennbare Zugangsdaten und API-Keys werden ausgelassen.
 
-Das Produktbild und die übrigen hier aufgeführten Entscheidungen sind bestätigt. Phase 0 umfasst Versionsverwaltung, eine nutzbare Sicherungs- und Wiederherstellungsfunktion sowie Migrationsvorbereitung. Die Sicherungsfunktion ist eigenständig und Teil von Phase 0; das Phase-1-Refactoring bleibt ausgesetzt, bis die tatsächlichen Nutzerdaten gesichert und die Phase-1-Akzeptanzkriterien geprüft wurden. Konkrete Provider-, Modell- und Architekturwahl für KI bleiben dem separaten Auftrag vorbehalten.
+Das Produktbild und die übrigen hier aufgeführten Entscheidungen sind bestätigt. Phase 0 umfasste Versionsverwaltung, eine nutzbare Sicherungs- und Wiederherstellungsfunktion sowie Migrationsvorbereitung. Der Nutzer bestätigt die externe Sicherung der tatsächlichen Nutzerdaten und akzeptiert ausdrücklich, auf den zusätzlichen Restore-Test in einem separaten Safari-Profil zu verzichten. Phase 1 ist begonnen; Ergebnis und noch ausstehender Produktionsbuild sind im Entwicklungsplan dokumentiert. Konkrete Provider-, Modell- und Architekturwahl für KI bleiben dem separaten Auftrag vorbehalten.

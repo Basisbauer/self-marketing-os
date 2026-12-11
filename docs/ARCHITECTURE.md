@@ -1,7 +1,7 @@
 # Zielarchitektur
 
 **Stand:** 11. Dezember 2026  
-**Status:** Architekturentscheidungen bestätigt; Phase-1-Refactoring noch nicht begonnen. Phase-0-Datensicherung ist implementiert.
+**Status:** Architekturentscheidungen bestätigt. Phase 1 implementiert additive Domain Types, Repository-Verträge, einen lokalen Adapter und eine nicht-destruktive Migration. Abnahme wartet auf erfolgreichen vollständigen Produktionsbuild. Phase 2 hat nicht begonnen.
 
 ## Prinzipien
 
@@ -48,11 +48,11 @@ Die Sicherung unter Einstellungen verwendet einen eigenständigen Browser-Speich
 - Quellen und Assets sind global referenzierbare Objekte. Binärdaten können vorerst in der bestehenden IndexedDB verbleiben.
 - Bearbeitung eines strukturierten Ergebnisses durch Nutzer oder Agent aktualisiert dasselbe Ergebnisobjekt und dessen Historie; Chat ist nicht der Speicher des Ergebnisses.
 
-## Adaptervorschlag für Phase 1
+## Phase-1-Adapter
 
-UI und fachliche Services sprechen nur mit kleinen, asynchronen Schnittstellen. Vorgesehen sind `IdeaRepository`, `MasterContentRepository`, `ContentArtifactRepository`, `PublicationRepository`, `SourceRepository`, `AssetRepository`, `ConversationRepository`, `BrandProfileRepository` und `AgentProfileRepository`. Ein `LocalPersistenceAdapter` kapselt die vorhandenen Web-Speicher.
+Die Phase-1-Verträge liegen in `src/domain/repositories.ts`; `LocalPersistenceAdapter` in `src/domain/localAdapter.ts` stellt die asynchronen Repository-Schnittstellen bereit. Er liest den bisherigen Browserbestand für eine explizite Migration und schreibt eine versionierte Projektion in `self-marketing-domain`. Die bestehenden App-Speicherpfade bleiben in dieser Phase für den laufenden Betrieb bestehen und werden nicht automatisch umgeschaltet.
 
-Der Adaptervertrag muss IDs, Transaktionen bzw. atomare Schreibvorgänge, Schema-Versionen, Export/Import und Wiederherstellung unterstützen. Er darf kein konkretes späteres Datenbankprodukt vorwegnehmen.
+Der Adaptervertrag führt stabile IDs, Schema-Versionen und atomare Schreibvorgänge. Die Migrationsprojektion bewahrt zusätzlich gelesene Roh-Payloads. Datei-Binärdaten bleiben in der vorhandenen IDB und werden über stabile Blob-Referenzen verknüpft. Es wird kein konkretes späteres Datenbankprodukt vorweggenommen.
 
 ## Agenten- und KI-Grenze
 
@@ -60,4 +60,4 @@ Agentenprofile enthalten Name, Beschreibung, Icon, Status, Instructions und Ress
 
 ## Sicherheits- und Datenintegrität
 
-Profilzugriffe werden zentral geprüft und Inhalte unterschiedlicher Profile nicht vermischt. Migrationen sind wiederholbar oder transaktional, brechen bei unvollständiger Sicherung ab und löschen Quelldaten erst nach erfolgreicher Verifikation nicht. Der vollständige lokale Export erhält App-IDs, Beziehungen, IndexedDB-Schemata und Binärdaten. Er steht vor Phase 1 zur Verfügung und ist nicht an den geplanten Persistenzadapter gebunden.
+Profilzugriffe werden zentral geprüft und Inhalte unterschiedlicher Profile nicht vermischt. Vor einer Migration ist das Phase-0-Backup erforderlich. Die aktuelle Projektion ist wiederholbar bzw. atomar und löscht oder verändert keine Quelldaten. Der vollständige lokale Export erhält App-IDs, Beziehungen, IndexedDB-Schemata und Binärdaten. Er ist unabhängig vom geplanten Persistenzadapter.
