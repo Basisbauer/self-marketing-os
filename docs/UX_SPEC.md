@@ -11,6 +11,12 @@
 - Ressourcen: Event Sammler, Asset Library
 - Einstellungen: Brand Profiles, Themenfelder, Agenten, globale technische Einstellungen
 
+## Einstellungen: Datensicherung
+
+Ein eigener Bereich **Datensicherung** erstellt eine einzelne portable Backup-Datei mit Backup-Datum, Formatversion und Anwendungsdatenversion. Er zeigt beim Prüfen einer Datei vor dem Import die enthaltenen localStorage-Einträge, IndexedDB-Datenbanken, Stores, Datensätze und Binärdateien.
+
+Eine Wiederherstellung validiert die Datei vor jeder Änderung und verlangt eine ausdrückliche Bestätigung, dass der vorhandene Anwendungsbestand ersetzt wird. Direkt davor wird automatisch ein Download des aktuellen Datenstands als Sicherheitsbackup gestartet. Bei einem Schreibfehler wird die Anwendung versuchen, diesen vorherigen Stand automatisch zurückzuspielen. API-Keys und erkennbare Zugangsdaten werden nicht exportiert.
+
 ## Idea Workspace: gesamter Lifecycle auf einen Blick
 
 Der Workspace einer Idee hält den vollständigen Idea Lifecycle dauerhaft sichtbar. Ein Lifecycle-Bereich zeigt die Idee und alle verknüpften Master Contents, Content Artifacts und Publications. Er bleibt erreichbar, während der Nutzer mit Chat und Ergebnis arbeitet.

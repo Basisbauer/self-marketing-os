@@ -62,6 +62,8 @@ Vorhandene Speicher:
 - IndexedDB `self-marketing-configuration` / Store `configuration` / Key `workspace`: bestehende Konfigurationsbundle-Daten inkl. Profile-, Agenten- und Konfigurationsversionen.
 - IndexedDB `self-marketing-files` / Store `files`: Binärdateien; ihre IDs werden aus den Ideenreferenzen benötigt.
 
+Die Phase-0-Funktion **Einstellungen → Datensicherung** exportiert dynamisch alle App-Namespaced localStorage-Schlüssel und IndexedDB-Datenbanken. Sie speichert Datenbankschemata, Store-/Indexdefinitionen, Keys und Records und serialisiert `Blob`/`File`-Werte samt SHA-256-Prüfsumme. Sie ist ein Transport-/Wiederherstellungsformat für den aktuellen Bestand, kein neues fachliches Datenmodell oder Phase-1-Repository.
+
 Migration muss insbesondere erhalten:
 
 - Jede Idea-ID, Originaltext, Titel, Themenfeld, Status, Notizen, Links, Zeitstempel, Datei-IDs und vorhandene Kontext-/Profilreferenzen.
@@ -74,4 +76,4 @@ Bestehender Ideenstatus `Übergeben` darf nicht automatisch ein Master Content e
 
 ## Phase-1-Migrationsschutz
 
-Vor Migration wird ein vollständiger, wiederherstellbarer Export aller Stores angelegt. Migrationslauf muss schema-versioniert, wiederholbar oder transaktional und ohne Löschen der Quelle sein. Nach Übernahme werden Counts, IDs, Referenzintegrität und Binärdaten geprüft. Bei Abweichungen wird nicht auf den neuen Bestand umgeschaltet; Wiederherstellung aus dem Backup muss möglich sein.
+Vor Migration wird über **Einstellungen → Datensicherung** ein vollständiger, wiederherstellbarer Export aller App-Stores angelegt. Der Migrationslauf muss schema-versioniert, wiederholbar oder transaktional und ohne Löschen der Quelle sein. Nach Übernahme werden Counts, IDs, Referenzintegrität und Binärdaten geprüft. Bei Abweichungen wird nicht auf den neuen Bestand umgeschaltet; Wiederherstellung aus dem Backup muss möglich sein.

@@ -1,7 +1,7 @@
 # Entwicklungsplan und Phase-1-Vorschlag
 
 **Stand:** 11. Dezember 2026  
-**Status:** Reihenfolge bestätigt. Phase 0 läuft; Phase 1 ist noch nicht freigegeben.
+**Status:** Reihenfolge bestätigt. Die Phase-0-Backup-Funktion ist implementiert und isoliert geprüft. Phase 0 wird nach dem persönlichen Backup-/Restore-Nachweis abgeschlossen; Phase 1 ist noch nicht freigegeben.
 
 ## Verbindliche Reihenfolge
 
@@ -27,13 +27,16 @@ Die Auswahl von KI-Provider, Modell und technischer KI-Architektur erfolgt in ei
 - `.gitignore` schließt Build-Artefakte, Abhängigkeiten, Credentials, Environment-Dateien, lokale Datenbanken, Browserdaten, Backups, Exporte und persönliche/vertrauliche Arbeitsordner aus.
 - Bestehendes Datenmodell und Speicherorte wurden inventarisiert und in [DATA_MODEL.md](DATA_MODEL.md) dokumentiert.
 - Projektvorgaben, Produktentscheidungen und neuer Entwicklungsplan sind aktualisiert. Git-Änderungen werden gemäß Nutzeranweisung manuell gesichert.
+- **Einstellungen → Datensicherung** erstellt eine portable, formatierte Datei aus allen App-Namespaced localStorage- und IndexedDB-Daten, inklusive Datei-Blobs, IDs und Beziehungen. Zugangsdatenfelder werden ausgelassen.
+- Restore validiert vorab, zeigt den Bestand, verlangt Bestätigung, lädt vor dem Überschreiben ein automatisches Sicherheitsbackup herunter und versucht bei Fehlern eine automatische Rücksicherung.
+- Export, Binärdaten, IDs/Beziehungen, Prüfsummenvalidierung und Fehler-Rollback wurden mit isolierten Testdaten geprüft. Die TypeScript-Prüfung war fehlerfrei.
 
 ### Noch abzuschließen
 
-- Vollständigen, origin-spezifischen Export von localStorage, beiden IndexedDB-Datenbanken und Datei-Blobs erzeugen.
-- Export getrennt vom Git-Repository dauerhaft sichern und Wiederherstellung anhand einer separaten Browser-Umgebung prüfen.
-- Inventar und Verifikationsdaten (Ursprungs-Origin, Exportzeit, Schlüssel/Stores, Record-/Blob-Anzahlen und Prüfsummen) zum Backup legen, ohne Inhalte offenzulegen.
-- Phase-1-Abnahmekriterien in diesem Dokument vor Beginn mit dem Nutzer abstimmen.
+- Im bisherigen Safari-Profil mit den echten Nutzerdaten **Einstellungen → Datensicherung → Vollständiges Backup erstellen** ausführen und Datei-Download prüfen.
+- Die Backup-Datei außerhalb des Git-Repositories geschützt ablegen.
+- Datei in einem getrennten Safari-Testprofil mit derselben App-Origin prüfen und wiederherstellen. IDs, Beziehungen, Datensatzanzahlen und Binärdaten prüfen; die Originaldaten im bisherigen Profil nicht überschreiben.
+- Phase-1-Akzeptanzkriterien in diesem Dokument vor Beginn gemeinsam prüfen. Erst danach Phase 1 starten.
 
 ## Phase 1 – konkreter Implementierungsvorschlag
 
@@ -44,7 +47,7 @@ Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapte
 3. **Migration ergänzen:** alte Schlüssel und `ConfigurationBundle`-Schema lesen, neues Schema einmalig und wiederholbar migrieren. Originaldaten bleiben bis zur verifizierten Abnahme unverändert verfügbar.
 4. **Legacy-Inhalte erhalten:** `Übergeben`-Ideen werden Ideen mit diesem bisherigen Status; daraus entsteht kein automatischer Master Content. Bestehende Artefakte bleiben erhalten und behalten ihre direkte Idee-/Thema-Herkunft.
 5. **Globale Ressourcen referenzieren:** Source erhält stabile eigene IDs. Asset-Metadaten verweisen auf vorhandene IndexedDB-Blobs, ohne Binärdaten zu verschieben. Brand Profiles und Agenten bleiben global.
-6. **Export und Restore festlegen:** versionierter Snapshot der Datenstores wird lesbar und vollständig importierbar; Fehler beim Import lassen den bisherigen Bestand unverändert.
+6. **Backup/Restore weiterverwenden:** Die in Phase 0 implementierte portable Sicherung bleibt vor Migration verpflichtend. Phase 1 ergänzt nur dann Export-/Restore-Adapter für das neue Domänenmodell, wenn die Migration zusätzliche Daten abbildet; die vorhandene Funktion bleibt nutzbar.
 
 ### Akzeptanzkriterien Phase 1
 
@@ -58,7 +61,7 @@ Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapte
 8. Vorhandene `Übergeben`-Ideen erzeugen keinen Master Content. Bestehende Content Artifacts werden nicht in neue Master Contents umgedeutet.
 9. Migration kann nach Unterbrechung sicher erneut gestartet werden. Ein Fehler schaltet nicht auf einen Teilbestand um; das Phase-0-Backup stellt den Ausgangsstand wieder her.
 10. Anwendung und Persistenz sind über Interfaces getrennt. Der erste Adapter bleibt lokal und verwendet bestehende Browsertechnologien; die Schnittstelle zwingt keine konkrete spätere Datenbank auf.
-11. Export-/Restore-Rundlauf in einem getrennten Browserprofil stellt Records und Binärdateien mit denselben IDs wieder her.
+11. Der Phase-0-Backup-/Restore-Rundlauf in einem getrennten Browserprofil stellt Records, Beziehungen und Binärdateien mit denselben IDs wieder her; ein Fehler lässt den vorherigen Bestand wiederherstellbar.
 
 Diese Kriterien sind Design- und Abnahmevorgaben; sie bedeuten nicht, dass Phase 1 schon umgesetzt oder getestet wurde.
 

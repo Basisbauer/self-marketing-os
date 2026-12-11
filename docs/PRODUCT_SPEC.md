@@ -69,4 +69,6 @@ Diese Interaktion bildet die technische Grundlage für weitere Stufen. Provider,
 
 ## Umfang und Abgrenzung
 
-Das Produktbild und die hier aufgeführten Entscheidungen sind bestätigt. Phase 0 umfasst Schutz des Ausgangsstands und Migrationsvorbereitung. Phase 1 und spätere Entwicklung beginnen erst nach Prüfung des Phase-1-Plans. Konkrete Provider-, Modell- und Architekturwahl für KI bleiben dem separaten Auftrag vorbehalten.
+Der Bereich **Einstellungen → Datensicherung** exportiert App-localStorage und App-IndexedDB als eine portable Datei einschließlich Binärdateien und Beziehungen. Eine validierte Datei kann nach expliziter Bestätigung wiederhergestellt werden; davor wird der aktuelle Bestand gesichert. Erkennbare Zugangsdaten und API-Keys werden ausgelassen.
+
+Das Produktbild und die übrigen hier aufgeführten Entscheidungen sind bestätigt. Phase 0 umfasst Versionsverwaltung, eine nutzbare Sicherungs- und Wiederherstellungsfunktion sowie Migrationsvorbereitung. Die Sicherungsfunktion ist eigenständig und Teil von Phase 0; das Phase-1-Refactoring bleibt ausgesetzt, bis die tatsächlichen Nutzerdaten gesichert und die Phase-1-Akzeptanzkriterien geprüft wurden. Konkrete Provider-, Modell- und Architekturwahl für KI bleiben dem separaten Auftrag vorbehalten.

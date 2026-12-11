@@ -20,6 +20,7 @@
 | D-012 | Bestehende Nutzerdaten werden vollständig bewahrt. | Kein automatisches Umdeuten unfertiger Ideen/Artefakte als fertige Master Contents. |
 | D-013 | Früher vertikaler Prototyp mit erster echter KI in Phase 4. | Ideenbank-Dialog und strukturierte Aktualisierung sind die erste KI-Strecke. |
 | D-014 | Provider, Modell und technische KI-Architektur folgen in eigenem Auftrag. | Keine Auswahl oder Bindung in den Phasen 0 bis 3. |
+| D-015 | Phase 0 erhält eine dauerhafte anwendungsinterne Backup- und Restore-Funktion. | Portable Datei umfasst App-localStorage und App-IndexedDB samt Binärdaten; Restore validiert vorab, verlangt Bestätigung und sichert den vorherigen Stand. |
 
 ## Entwicklungsreihenfolge
 
@@ -37,9 +38,10 @@
 
 - GitHub hat den Quellcode im initialen Commit `82162fb`; aktiver Branch ist `feature/repository-architecture`. Codex kann `.git` nicht beschreiben; der Nutzer übernimmt Commit und Push manuell.
 - Datenmodelle, aktuelle Browser-Schlüssel und Migrationsrisiken sind dokumentiert.
-- Vollständiges Backup der Browserdaten inklusive IndexedDB-Blobs ist noch offen: in der steuerbaren Browserinventur war kein Tab vorhanden; Safari ließ sich in dieser Ausführung nicht öffnen. Es wird kein ganzes Browserprofil mit Cookies/Anmeldedaten kopiert.
+- Backup/Restore ist unter Einstellungen implementiert und mit isolierten Daten auf localStorage, mehreren IndexedDB-Datenbanken, Binärdateien, IDs/Beziehungen, Prüfsummenfehlern und Rollback geprüft.
+- Der erste persönliche Export im bisherigen Safari-Profil sowie die Wiederherstellungsprüfung in einem getrennten Safari-Testprofil stehen noch aus. Es werden keine Cookies/Anmeldedaten anderer Websites kopiert.
 - Phase-1-Akzeptanzkriterien sind in `docs/DEVELOPMENT_PLAN.md` definiert.
-- Es wurden keine Refactoring-Änderungen vorgenommen.
+- Das Phase-1-Refactoring wurde nicht begonnen; die einzige Codeänderung in Phase 0 ist die isolierte Sicherungsfunktion samt UI.
 
 ## Noch offene technische Entscheidungen
 

@@ -273,6 +273,13 @@ small { display: block; color: var(--muted); font-size: 11px; font-weight: 450; 
 .config-context dt { font-weight: 670; }
 .config-context dd { margin: 3px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
 .config-preview, .config-divider { padding-top: 12px; border-top: 1px solid var(--line); }
+.backup-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.backup-heading > div:first-child { display: grid; gap: 5px; }
+.backup-heading > svg { flex: none; color: var(--accent-text); }
+.backup-file-input { display: none; }
+.backup-preview { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--muted-bg); }
+.backup-summary { margin: 0; padding-left: 18px; color: var(--muted); display: grid; gap: 4px; }
+.backup-warning { padding: 10px; border-radius: 7px; color: var(--amber); background: var(--amber-bg); line-height: 1.5; }
 .config-status { margin-top: 0; padding: 7px 10px; }
 .config-upload { position: relative; }
 .config-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }

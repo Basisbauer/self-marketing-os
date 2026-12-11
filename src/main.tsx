@@ -11,6 +11,7 @@ import { Detail } from './components/Detail';
 import { defaultTopics, seed, type Idea } from './data';
 import { TopicSettings } from './components/TopicSettings';
 import { ConfigurationSettings } from './config/ConfigurationSettings';
+import { DataBackup } from './config/DataBackup';
 import { AgentProfile } from './config/AgentConfiguration';
 import { AgentDirectory } from './config/AgentDirectory';
 import { deleteAgentState, exportAgent, importAgentState, restoreAgentState, saveAgentState } from './config/agents';
@@ -247,6 +248,7 @@ function App() {
             {(page === 3 || page === 4) && !configuration && <p role={configError ? 'alert' : 'status'}>{configError || 'Konfiguration wird geladen …'}</p>}
             {page === 8 && <div className="settings-stack">
               <section className="card settings"><h2>Darstellung</h2><label><input type="checkbox" checked={dark} onChange={event => setDark(event.target.checked)} /> Dunkler Modus</label></section>
+              <DataBackup />
               <TopicSettings topics={topics} ideas={ideas} onAdd={addTopic} onChange={changeTopic} />
               {configuration && <AgentDirectory agents={configuration.current.agents} onOpen={openAgentProfile}
                 onAdd={async name => { await saveAgent({ ...newAgent(), name }, 'Agent angelegt'); }}

@@ -19,6 +19,7 @@ Die Dokumentation unterscheidet verbindliche Anforderungen von Vorschlägen und 
 - Innerhalb des Idea Workspace bleibt der gesamte Lifecycle sichtbar; Nutzer navigieren direkt zu allen verknüpften Master Contents, Content Artifacts und Publications.
 - Bestehende, geeignete Komponenten, Profile, Themenfelder, Daten und Designprinzipien erhalten und schrittweise migrieren.
 - Vor Persistenz- oder Schemaänderungen Speicherorte und bestehende Daten berücksichtigen; keine stillschweigende Datenlöschung oder verlustbehaftete Migration.
+- Vor einer Datenmigration den Bestand über **Einstellungen → Datensicherung** exportieren. Die portable Sicherung ist in Phase 0 implementiert; persönlicher Export und Restore-Prüfung dürfen nicht als erledigt gelten, bevor der Nutzer sie ausgeführt hat.
 - Ideen bleiben in der Ideenbank sichtbar. Mehrere Master Contents pro Idee sind erlaubt; jeder hat genau ein primäres Brand Profile. Titel, Profil und zentrale Aussage sind die wenigen Kernfelder; weitere Abschnitte optional.
 - Content Artifacts übernehmen das Profil ihres Master Contents. Ein Profilwechsel erfordert eine inhaltliche Prüfung in der Themenwerkstatt.
 - Quellen und Assets sind global referenzierbar. Vorhandene lokale Binärspeicherung kann weiterverwendet werden.

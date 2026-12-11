@@ -15,8 +15,8 @@ Browserdaten liegen außerhalb des Projektordners und werden nicht durch Git ode
 - `origin` verweist auf `https://github.com/Basisbauer/self-marketing-os.git`.
 - Der Entwicklungsbranch `feature/repository-architecture` existiert lokal, verfolgt `origin/feature/repository-architecture` und steht aktuell auf `db56ad8` (`Update version control documentation`).
 - Der aktive Branch ist `feature/repository-architecture` und verfolgt `origin/feature/repository-architecture`.
-- Der Branch ist zum Prüfzeitpunkt gegenüber seinem Upstream sauber; die aktuellen Dokumentationsänderungen sind noch nicht committet.
-- Das Refactoring wurde noch nicht begonnen.
+- Der Branch war bei der vorherigen Statusprüfung gegenüber seinem Upstream sauber. Die Datensicherungsfunktion und zugehörigen Dokumentationsänderungen dieses Auftrags sind jetzt uncommittete Worktree-Änderungen.
+- Das Phase-1-Refactoring wurde noch nicht begonnen.
 
 ## Schreibrechte in der aktuellen Codex-Ausführung
 
@@ -24,8 +24,8 @@ Git-Metadaten und Status lassen sich lesen, aber `.git` ist in dieser Ausführun
 
 ## Sicherheit und Browserdaten
 
-Die Einrichtung und der initiale Push wurden außerhalb von Codex abgeschlossen. Die Remote-URL ist eingetragen. Nutzerdaten aus dem Browser liegen außerhalb des Projektordners und sind nicht Bestandteil des Git-Repositories. Vollständiges Backup und Restore stehen in Phase 0 noch aus; siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md).
+Die Einrichtung und der initiale Push wurden außerhalb von Codex abgeschlossen. Die Remote-URL ist eingetragen. Nutzerdaten aus dem Browser liegen außerhalb des Projektordners und sind nicht Bestandteil des Git-Repositories. Die portable Backup- und Restore-Funktion ist implementiert. Der erste Export der persönlichen Safari-Daten und dessen Prüfung im getrennten Testprofil stehen noch aus; siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md).
 
-Der aktuelle Dateiumfang enthält Anwendungscode, Konfiguration ohne lokale Nutzdaten und Projektdokumentation. Ein gezielter Scan der getrackten Dateien auf gängige API-Key-, GitHub-Token-, AWS-Key- und Private-Key-Muster ergab keine Treffer. Das ist eine Musterprüfung und ersetzt keine inhaltliche Prüfung jeder neuen Datei. Die lokale Browserdaten-Sicherung ist durch `.gitignore` ausgeschlossen.
+Der aktuelle Dateiumfang enthält Anwendungscode, Konfiguration ohne lokale Nutzdaten und Projektdokumentation. Ein gezielter Scan der getrackten Dateien auf gängige API-Key-, GitHub-Token-, AWS-Key- und Private-Key-Muster ergab keine Treffer. Das ist eine Musterprüfung und ersetzt keine inhaltliche Prüfung jeder neuen Datei. Backup-Dateien werden durch generische Backup-Regeln und die spezifischen Muster `self-marketing-backup-*.json` und `self-marketing-vor-wiederherstellung-*.json` von Git ausgeschlossen.
 
 Zugangsdaten gehören nicht in die Remote-URL oder Projektdateien. Änderungen an der Repository-Architektur beginnen erst nach ausdrücklicher Freigabe der Spezifikation und des Plans.

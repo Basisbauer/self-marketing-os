@@ -1,52 +1,55 @@
 # Lokale Anwendungsdaten – Backup und Wiederherstellung
 
 **Stand:** 11. Dezember 2026
-**Phase-0-Status:** Speicherinventar und Wiederherstellungsstrategie dokumentiert; vollständiges Browserdaten-Backup und Restore-Prüfung stehen noch aus.
+**Status:** Die anwendungsinterne Backup- und Restore-Funktion ist implementiert und mit isolierten Daten geprüft. Der erste vollständige Export der persönlichen Safari-Daten und dessen gesonderte Restore-Prüfung stehen noch aus.
 
-## Browser-Speicher der aktuellen Anwendung
+## Gesicherter Bestand
 
-Die App hat aktuell kein Backend. Daten liegen pro Browser und App-Origin in folgenden Stores:
+Die Anwendung speichert lokal und hat derzeit kein Backend. Der Backup-Dienst erfasst dynamisch alle `localStorage`-Schlüssel mit Präfix `self-marketing-` sowie alle vorhandenen IndexedDB-Datenbanken mit diesem Präfix. Aktuell sind dies:
 
-| Store | Inhalte | Schlüssel/Objektstruktur |
+| Store | Inhalte | aktuelle Struktur |
 |---|---|---|
-| `localStorage` | Workspace-Ideen, Themen, Darstellung, Content Artifacts, Event-Kontext, Weiterverarbeitungsentwürfe | `self-marketing-workspace-v2`, `self-marketing-dark`, `self-marketing-artifacts-v1`, `self-marketing-event-context-v1`, `self-marketing-rework-drafts-v1` |
-| IndexedDB `self-marketing-configuration` | Profile, Agenten, Referenzen, globale Einstellungen, Konfigurations- und Profilversionen | Store `configuration`, Key `workspace`; Konfigurationsschema aktuell Version 5 |
-| IndexedDB `self-marketing-files` | Binärdateien zu Ideen | Store `files`; Schlüssel entsprechen den IDs in `Idea.files` |
+| `localStorage` | Workspace-Ideen, Themen, Darstellung, Content Artifacts, Event-Kontext, Weiterverarbeitungsentwürfe | unter anderem `self-marketing-workspace-v2`, `self-marketing-dark`, `self-marketing-artifacts-v1`, `self-marketing-event-context-v1`, `self-marketing-rework-drafts-v1` |
+| IndexedDB `self-marketing-configuration` | Brand Profiles, Agenten, Referenzen, Einstellungen und Versionshistorien | Store `configuration`, Key `workspace`; Konfigurationsschema 5 |
+| IndexedDB `self-marketing-files` | lokale Binärdateien und Dateianhänge | Store `files`; Schlüssel referenziert durch `Idea.files` |
 
-Der bestehende Export **Einstellungen → Versionen & JSON → JSON exportieren** sichert nur das Konfigurationsbundle. Er deckt die anderen `localStorage`-Schlüssel und Datei-Blobs in IndexedDB nicht ab.
+Der Export enthält Datenbank- und Store-Schemata, Primärschlüssel, Indizes, Versionsnummern und Datensätze. `Blob`- und `File`-Werte werden in die einzelne JSON-Datei eingebettet; Dateiname, MIME-Type, Änderungszeit, Größe und SHA-256-Prüfsumme bleiben erhalten. Dazu kommen Backup-Zeitpunkt, Formatversion, Anwendungsdatenversion und ein Bestandsüberblick.
 
-## Backup-Ziel und Datenschutz
+Zugangsdatenfelder, die als API-Key, Token, Secret, Passwort, Credential oder Authorization erkennbar sind, werden nicht exportiert. Erkennt der Dienst in freiem Text oder in einer Anlage ein typisches Zugangsdatenmuster, bricht er den Export vorsichtshalber ab. Dateien, deren Name nach Credentials/Secrets/Tokens oder `.env` aussieht, werden ebenfalls nicht exportiert. Die vorhandenen Model- und Tool-Einstellungen speichern derzeit keine API-Zugangsdaten.
 
-Das Backup umfasst ausschließlich die Daten der konkreten Self-Marketing-App-Origin, nicht den gesamten Safari-Browserordner. Safari-Profile enthalten Cookies und Anmeldedaten anderer Websites und werden deshalb nicht als Projektbackup kopiert.
+## Backup erstellen
 
-Zieldatei ist ein datierter, versionierter Export in einem lokalen, vom Repository getrennten und durch `.gitignore` ausgeschlossenen Verzeichnis, z. B. `private-data/backups/`. Der Export enthält:
+1. Self-Marketing OS im selben Safari-Profil öffnen, in dem die Daten bisher verwendet wurden.
+2. Zu **Einstellungen → Datensicherung** wechseln.
+3. **Vollständiges Backup erstellen** wählen.
+4. Den Download `self-marketing-backup-JJJJ-MM-TT.json` in Safari bestätigen bzw. in der Downloadliste prüfen.
+5. Die Datei an einem geschützten Ort außerhalb des Repositorys ablegen. Die Datei enthält persönliche Inhalte und Anhänge. Sie darf nicht nach Git/GitHub übertragen werden.
 
-- Ursprungs-Origin, Exportzeitpunkt, Schema-/Exportversion.
-- Alle oben genannten `localStorage`-Einträge.
-- Beide IndexedDB-Datenbanken samt sämtlichen Records, IDs, Keys und Store-Schemata.
-- Binärdateien originalgetreu mit MIME-Type, Dateiname und ID.
-- Manifest mit Store-/Record-/Blob-Anzahlen und SHA-256-Prüfsummen für die erzeugten Dateien.
+Die Datei kann in einem verschlüsselten Gerätebackup mitgesichert werden. `.gitignore` schließt die üblichen Backup-Dateinamen zusätzlich aus, falls eine Datei versehentlich in den Projektordner kopiert wird.
 
-Die Nutzdaten selbst dürfen nicht in Git, GitHub oder eine nicht angeforderte Cloudablage übertragen werden. Der Ordner wird lokal aufbewahrt und sollte in die bestehende verschlüsselte Geräte-/Datensicherung aufgenommen werden.
+## Backup prüfen und wiederherstellen
 
-## Erstellen und Verifizieren
+1. Unter **Einstellungen → Datensicherung** auf **Backup-Datei prüfen** klicken und die JSON-Datei auswählen.
+2. Vor dem Import zeigt die Anwendung Datum, Format- und Anwendungsdatenversion, Anzahl der localStorage-Einträge, Datenbanken, Stores, Datensätze und Binärdaten.
+3. **Datenbestand wiederherstellen** zeigt eine ausdrückliche Bestätigungsabfrage. Erst nach Bestätigung wird der Import gestartet.
+4. Unmittelbar vor dem Überschreiben erstellt die Anwendung einen vollständigen Sicherheits-Snapshot des aktuellen Bestands und startet dessen Download `self-marketing-vor-wiederherstellung-…json`.
+5. Die Datei wird vor jeder Änderung validiert. Datenbanken werden mit Stores und Indizes neu aufgebaut, Datensätze und Binärdateien mit ursprünglichen Schlüsseln eingespielt und die aktuellen App-`localStorage`-Einträge ersetzt. Danach wird die Anwendung neu geladen.
+6. Schlägt das Schreiben fehl, versucht die Anwendung, den zuvor erfassten Stand automatisch zurückzuspielen. Die Sicherheitskopie wird für eine manuelle Wiederherstellung zusätzlich heruntergeladen. Weitere geöffnete App-Tabs können Datenbankänderungen blockieren; diese zuerst schließen und dann erneut versuchen.
 
-Eine vollständige Momentaufnahme muss aus einer Safari-Seite derselben Origin erstellt werden, weil Browser-Speicher durch Origin und Browserprofil isoliert ist. Die App besitzt derzeit keinen vollständigen Export- oder Importbefehl. Ein origin-spezifischer Backup-Helfer muss die fünf localStorage-Keys und beide IndexedDB-Stores auslesen und Blobs verlustfrei serialisieren. Der Helfer darf keine Cookies, Passwörter oder andere Browserdaten lesen.
+Die Wiederherstellung ist für dieselbe Anwendung und denselben App-Origin vorgesehen. Sie liest keine Cookies, Passwörter oder Browserdaten anderer Websites. Die bestehenden Datenmodelle, Produktfunktionen und Persistenzpfade werden durch den Backup-Dienst nicht migriert.
 
-Nach dem Export werden Dateigröße, Manifest, IDs und Zählwerte geprüft. Eine Wiederherstellung wird in einem getrennten Safari-Profil bzw. isolierten Testprofil auf derselben Origin verifiziert. Originaldaten bleiben unangetastet. Erst wenn Counts, IDs, Referenzen und Blob-Prüfsummen übereinstimmen, gilt Phase 0 als abgeschlossen.
+## Prüfung mit isolierten Testdaten
 
-## Wiederherstellungsstrategie
+Der Backup-Dienst wurde außerhalb des Safari-Profils mit künstlichen lokalen Datenbeständen geprüft:
 
-1. App schließen und das Backup-Manifest sowie die Ziel-Origin kontrollieren.
-2. Im isolierten Profil die leeren oder bereits vorbereiteten IndexedDB-Stores rekonstruieren und alle Records/Blobs mit ihren ursprünglichen Keys importieren.
-3. Die gespeicherten `localStorage`-Werte derselben Origin wiederherstellen.
-4. Anwendung laden und prüfen: Ideen, Themen, Artefakte, Einstellungen, Weiterverarbeitungsentwürfe, Agenten/Profile sowie Datei-Downloads.
-5. IDs, Anzahl und Verknüpfungen mit dem Manifest abgleichen. Bei Abweichung Testprofil verwerfen und den Vorgang aus dem unveränderten Backup wiederholen.
+- Alle namespaced localStorage-Einträge wurden exportiert; ein nicht zur App gehörender Schlüssel blieb außen vor.
+- Mehrere App-IndexedDB-Datenbanken, Store-Datensätze, IDs und Beziehungen wurden exportiert und wiederhergestellt.
+- Eine künstliche `File`-Anlage kam mit unverändertem Namen, MIME-Type, Zeitstempel und Bytefolge zurück.
+- Eine geänderte Binärdatei wurde wegen nicht passender Prüfsumme vor dem Schreiben abgewiesen.
+- Ein simulierter Schreibfehler führte zur automatischen Rücksicherung des vorherigen Testbestands.
 
-Vor einem künftigen Schemawechsel wird ein neues Backup erzeugt. Die Migration arbeitet auf einer Kopie bzw. bleibt rückrollbar; die vorhandenen Browserdaten werden erst nach erfolgreicher Abnahme abgelöst.
+Der Test lief gegen vollständig isolierte Fake-Stores und verwendete keine produktiven Browserdaten. Ein vollständiger Produktionsbuild konnte in der aktuellen Ausführungsumgebung nicht gestartet werden; die vollständige TypeScript-Programmprüfung lief fehlerfrei.
 
-## Aktueller Ausführungsstand
+## Phase-0-Abschluss
 
-Die App wurde im vorhandenen Safari-Tab unter `http://127.0.0.1:5173/` geöffnet. Die Speicherinventur der Anwendung ist damit der Origin `http://127.0.0.1:5173` zugeordnet. Ein vollständiger Export wurde in dieser Codex-Ausführung nicht erzeugt: Die Safari-Webkonsole ließ sich nicht zuverlässig bedienen. Es wurde keine Browserdatei kopiert und keine Nutzlast außerhalb des Browsers ausgelesen.
-
-**Erforderlicher manueller Abschluss:** In genau diesem Safari-Profil und auf dieser Origin einen geprüften Export von allen fünf aufgeführten `localStorage`-Schlüsseln sowie beiden IndexedDB-Datenbanken inklusive Blobs erstellen. Die Datei in `private-data/backups/` ablegen, Manifest und SHA-256 erfassen und den Restore in einem getrennten Testprofil verifizieren. Bis dahin sind die lokalen Anwendungsdaten nicht separat gesichert und Phase 0 bleibt offen. Der bestehende JSON-Konfigurationsexport ist kein Ersatz dafür.
+Die wiederverwendbare Sicherungsfunktion ist vorhanden und ihre Datenintegrität ist mit isolierten Testdaten geprüft. Für die endgültige persönliche Datensicherung bitte jetzt den ersten vollständigen Export aus dem Safari-Profil mit den echten Anwendungsdaten erstellen. Danach die Datei in der Importvorschau erneut validieren und die Wiederherstellung in einem getrennten Safari-Profil mit derselben App-Origin testen. Bei Safari 17 oder neuer lässt sich ein Profil unter **Safari → Einstellungen → Profile** hinzufügen; das Testfenster öffnest du über **Ablage → Neues Fenster → Neues [Testprofil]-Fenster**. Bei älteren Safari-Versionen kannst du ein anderes separates Browserprofil verwenden. Dabei darf ausschließlich das Testprofil überschrieben werden. Die persönlichen Originaldaten im bisherigen Profil bleiben unangetastet.

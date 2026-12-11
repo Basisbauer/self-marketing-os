@@ -1,7 +1,7 @@
 # Zielarchitektur
 
 **Stand:** 11. Dezember 2026  
-**Status:** Architekturentscheidungen bestätigt; Implementierung noch nicht begonnen.
+**Status:** Architekturentscheidungen bestätigt; Phase-1-Refactoring noch nicht begonnen. Phase-0-Datensicherung ist implementiert.
 
 ## Prinzipien
 
@@ -24,6 +24,8 @@ Persistenz:
 - IndexedDB `self-marketing-files`, Store `files`: angehängte Binärdateien, indiziert über IDs, auf die Ideen verweisen.
 
 Die Konfiguration besitzt bereits Schema-Validierung und Migration in `src/config/validation.ts` und `src/config/repository.ts`. Brand Profile, globale Themen-/Asset-Referenzen und Konfigurationsversionen sind teilweise vorhanden. Agentenmodelle enthalten ältere Input-/Output-, Handover- und Tool-Felder. Event Sammler ist ein eigener, ergänzender Bereich. Publishing, Redaktionsplanung und Knowledge Base sind derzeit Platzhalter.
+
+Die Sicherung unter Einstellungen verwendet einen eigenständigen Browser-Speicherdienst (`src/backup.ts`). Er arbeitet direkt mit den vorhandenen Browser-APIs und App-Namensräumen, ohne die fachlichen Modelle oder Speicherpfade zu verändern. Dadurch bleibt die Wiederherstellung vor und unabhängig von Phase 1 nutzbar.
 
 ## Zielkomponenten
 
@@ -58,4 +60,4 @@ Agentenprofile enthalten Name, Beschreibung, Icon, Status, Instructions und Ress
 
 ## Sicherheits- und Datenintegrität
 
-Profilzugriffe werden zentral geprüft und Inhalte unterschiedlicher Profile nicht vermischt. Migrationen sind wiederholbar oder transaktional, brechen bei unvollständiger Sicherung ab und löschen Quelldaten erst nach erfolgreicher Verifikation nicht. Vollständige Nutzerinhalte und lokale Binärdateien werden vor Phase 1 separat gesichert.
+Profilzugriffe werden zentral geprüft und Inhalte unterschiedlicher Profile nicht vermischt. Migrationen sind wiederholbar oder transaktional, brechen bei unvollständiger Sicherung ab und löschen Quelldaten erst nach erfolgreicher Verifikation nicht. Der vollständige lokale Export erhält App-IDs, Beziehungen, IndexedDB-Schemata und Binärdaten. Er steht vor Phase 1 zur Verfügung und ist nicht an den geplanten Persistenzadapter gebunden.

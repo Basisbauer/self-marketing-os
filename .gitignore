@@ -44,6 +44,9 @@ exports/
 *.export
 *.export.*
 self-marketing-konfiguration-*.json
+self-marketing-backup-*.json
+self-marketing-vor-wiederherstellung-*.json
+*.smos-backup.json
 
 # Personal, customer, client, and confidential working material
 personal-data/
