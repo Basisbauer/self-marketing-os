@@ -1,5 +1,7 @@
 # Agent Configuration
 
+> **Bestandsdokumentation:** Dieser Text beschreibt die vorhandene Agentenkonfiguration und gespeicherten Weiterverarbeitungen. Das bestätigte Zielmodell ist schlanker: Agentenprofile enthalten Name, Beschreibung, Icon, Status, Instructions und Zugriff auf globale Ressourcen. Alte Handover-, I/O- und technische Felder werden bei der späteren Migration erhalten und erst nach gesicherter Übernahme reduziert. Siehe [ARCHITECTURE.md](ARCHITECTURE.md) und [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
+
 Im Arbeitsbereich öffnet **Agent-Profil** die vier Reiter **Allgemein**, **Anweisungen**, **Kontext & Wissenszugriff** und **Erweitert**. Der bestehende Profildialog, die Agentenliste und die gemeinsame lokale Speicherung bleiben die Grundlage. Versionen entstehen beim Speichern und sind unter **Allgemein** abrufbar.
 
 ## Anweisungen und Migration

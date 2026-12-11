@@ -1,71 +1,58 @@
 # UX-Spezifikation
 
 **Stand:** 11. Dezember 2026  
-**Status:** Zielbild; Layoutdetails sind Vorschläge zur Prüfung.
+**Status:** Produktentscheidungen und Lifecycle-Anforderung bestätigt.
 
-## Navigation
+## Hauptnavigation
 
-- **Dashboard** – offene Arbeit, zuletzt geänderte Records und Einstiege in die vier Stufen.
-- **Repository** – stufenübergreifende Suche und Filter auf Ideen, Master Contents, Content Artifacts und Publikationen.
-- **Workflow** – Ideenbank, Themenwerkstatt, Content Studio, Publikation.
-- **Ressourcen** – Event Sammler, Asset Library.
-- **Einstellungen** – Brand Profiles, Themenfelder, Agenten, globale technische Einstellungen.
+- Dashboard
+- Repository
+- Workflow: Ideenbank, Themenwerkstatt, Content Studio, Publikation
+- Ressourcen: Event Sammler, Asset Library
+- Einstellungen: Brand Profiles, Themenfelder, Agenten, globale technische Einstellungen
 
-Das Menü soll nicht mit Agentennamen um die Rolle einer Prozessnavigation konkurrieren. Agenten bleiben über die jeweilige Arbeitsbereichssteuerung erreichbar.
+## Idea Workspace: gesamter Lifecycle auf einen Blick
 
-## Listen- und Repository-Ansichten
+Der Workspace einer Idee hält den vollständigen Idea Lifecycle dauerhaft sichtbar. Ein Lifecycle-Bereich zeigt die Idee und alle verknüpften Master Contents, Content Artifacts und Publications. Er bleibt erreichbar, während der Nutzer mit Chat und Ergebnis arbeitet.
 
-Jede Stufe öffnet zunächst eine Liste relevanter Records. Die Liste ist eine gespeicherte oder fest definierte Sicht auf das zentrale Repository, kein eigener Datenbestand. Sie soll bieten:
+Der Nutzer kann direkt zwischen den Stufen und einzelnen vorhandenen Ergebnissen wechseln, neue Master-Content-Ausarbeitungen anlegen oder ein vorhandenes Artefakt/eine Publikation öffnen. Er muss dazu nicht erst in die jeweilige Listenansicht zurück. Mehrere Ergebnisse derselben Stufe werden als separate Einträge mit eigenem Status dargestellt.
 
-- Volltextsuche über Titel, Kernaussage, Inhalte und Quellenmetadaten.
-- Filter nach Themenfeld, Brand Profile, Objektstatus und Erstellungs-/Änderungsdatum.
-- Sortierung nach Aktualität, Erstellungsdatum und Titel.
-- Eine aussagekräftige Vorschau des stufenspezifischen aktuellen Ergebnisses.
-- Erstellen und Öffnen von Records, ohne Kopieren zwischen Stufen.
+Die Ideenbank listet eine Idee auch nach Beginn weiterer Ausarbeitung weiter. Filter können „noch keine Master Contents“ bzw. „noch nicht weiterentwickelt“ auswählen.
 
-Repository-Ansicht und Stufenlisten müssen die Beziehungen eines Eintrags sichtbar machen (Ursprungsidee, Ausarbeitungen, Artefakte, Publikationen). Eine Kanban-Ansicht ist ein späterer Ausbau.
+## Workspace-Aufbau
 
-## Workspace
+- **Lifecycle-Navigation:** Idee, Prozessstufen und verknüpfte Ergebnisse; zeigt vorhandene Arbeiten und ermöglicht direkten Wechsel.
+- **Chat:** Dialog mit der zuständigen Agentenfunktion, getrennt vom fachlichen Ergebnis.
+- **Ergebnis:** dauerhaft sichtbare, direkt editierbare strukturierte Daten des ausgewählten Ergebnisses.
 
-Der Workspace besteht grundsätzlich aus drei Bereichen:
+Chat und Ergebnis gehören zu demselben fachlichen Record und derselben Stufe. Nutzeränderungen speichern das Ergebnis. Spätere Agentenänderungen aktualisieren den Ergebnisbereich unmittelbar. Versionen bzw. Änderungen müssen nachvollziehbar bleiben. Bereiche sollen größenanpassbar sein; auf kleinen Displays kann der Nutzer Chat, Lifecycle und Ergebnis umschalten.
 
-1. **Links:** Hauptnavigation und optional die Liste der Records dieser Stufe.
-2. **Mitte:** Chatdialog mit der zuständigen Agentenfunktion.
-3. **Rechts:** aktuell gespeichertes, editierbares strukturiertes Ergebnis.
-
-Chat und Ergebnis sind getrennt und über Record-ID sowie Version verknüpft. Nutzeränderungen am Ergebnis sind beim nächsten Agentenschritt als aktueller Stand verfügbar. Spaltenbreiten sollen anpassbar sein. Auf mobilen und schmalen Displays werden Chat und Ergebnis zwischen Ansichten umgeschaltet, statt unlesbar nebeneinander zu stehen.
-
-### Stufenspezifische Ergebnisbereiche
-
-| Stufe | Dauerhaft sichtbares Ergebnis |
-|---|---|
-| Ideenbank | Arbeitstitel, Originaleingabe, Kerngedanke, Themenfelder, kurze Bewertung/Potenzial, Quellen und Assets |
-| Themenwerkstatt | Brand Profile, Kontext, zentrale Aussage/These, eigener Standpunkt, Argumentation, Gegenperspektiven, Schlussfolgerung, Quellen/Belege, offene Fragen |
-| Content Studio | Profil, Kanal, Format, Zielgruppe, live aktualisierte Textvorschau, Assets und Versionsverlauf |
-| Publikation | freigegebene Textvorschau, Kanal/Konto, Termin, Freigabe- und Publikationsstatus, URL und Assets |
-
-## Interaktion je Stufe
+## Struktur je Stufe
 
 ### Ideenbank
 
-Der Einstieg bleibt ein schnelles Eingabefeld für Text oder Link sowie optionale Datei-/Bild-/Audioeingabe. Ein kurzer Vorschlag kann Titel, Kerngedanke, Themenfeld und Potenzial strukturieren. Nutzer können direkt speichern, ändern oder zurückgehen. Profilzuordnung ist optional; tiefe Recherche und lange Ausarbeitung gehören nicht in diesen Capture-Schritt.
+Kurze Texteingabe mit Link-, Datei-, Bild- und Spracheingabe. Ergebnis: Originaleingabe, Arbeitstitel, Kerngedanke, knappe Bewertung, Themen- und Quellen-/Asset-Referenzen. Nutzer kann Vorschläge korrigieren und unvollständig speichern.
 
 ### Themenwerkstatt
 
-Die erste Ansicht lädt die ausgewählte Idee, bietet Profilwahl und einen dialogischen Arbeitsmodus. Strukturierte Felder bleiben editierbar. Der Agent kennzeichnet Behauptungen, die Recherche brauchen, und Quellen mit Herkunft. Der Nutzer kann eine Idee zu mehreren Master-Content-Ausarbeitungen entwickeln.
+Master-Content-Editor mit genau einem primären Brand Profile, Titel und zentraler Aussage als einzige Pflichtfelder. Optionale Abschnitte sind frei ergänzbar. Unvollständige Entwürfe können jederzeit gespeichert werden. Verschiedene Markenperspektiven werden als getrennte Master Contents derselben Idee geführt.
 
 ### Content Studio
 
-Nutzer wählen ein Master Content, Profil, Kanal und Format. Die aktuelle Fassung bleibt neben dem Chat sichtbar und wird bei Änderungen aktualisiert. Inhaltliche Änderungen werden kenntlich gemacht; Rücksprung zur Themenwerkstatt bleibt verfügbar. Mehrere Artefakte können vom selben Master Content abgeleitet werden.
+Auswahl eines Master Contents; Brand Profile wird übernommen und ist kein unabhängiger Perspektivwechsel. Kanal, Format und Textvorschau sind editierbar. Ein Profilwechsel führt zurück zur Themenwerkstatt zur inhaltlichen Prüfung. Mehrere Artefakte pro Master Content sind möglich.
 
 ### Publikation
 
-Ein Artefakt kann für mehrere Veröffentlichungen eingeplant werden. Freigabe, Termin und tatsächliche Veröffentlichung sind einzelne Publikationsdaten. Die aktuelle Phase verwaltet diese Daten intern und veröffentlicht nicht extern.
+Schlanker Eintrag für Brand Profile, Kanal, Publikationskonto, Veröffentlichungsdatum, Status und URL. Keine komplexe Freigabekette.
 
-## Assistierte und automatische Vorschläge
+## Listen und Repository
 
-Der Modus wird pro Arbeitsbereich sichtbar gewählt. Bei automatischen Vorschlägen sieht der Nutzer Ergebnis, Änderungen und verwendete Quellen, bevor er sie übernimmt. Verwerfen darf bestehende Inhalte nicht löschen. Keine Automatisierung überspringt Zustimmung, Freigabe oder Publikationsschritte.
+Listen sind gespeicherte Sichten auf dasselbe Repository. Sie bieten Suche, Status-/Themen-/Profilfilter, Sortierung und Vorschau. Die stufenspezifischen Listen sind nützlich, ersetzen aber nicht die Lifecycle-Navigation im Workspace.
 
-## Barrierefreiheit und Erhalt bestehender Muster
+## Interaktionsregeln
 
-Vorhandene responsive Sidebar, hell/dunkel Darstellung, Tastaturbedienung und Komponentenstile sind zu prüfen und wo passend weiterzuverwenden. Der aktuelle Capture-Flow ist eine gute Grundlage für die niedrigschwellige Ideenaufnahme; aktuelle Modals und Detailpaneele sind auf die Workspace-Aufteilung hin zu evaluieren.
+- Der Nutzer steuert Übergänge mit einer einfachen Aktion.
+- Der Workspace erzeugt keine Master Contents automatisch aufgrund eines Altstatus.
+- Agenten bearbeiten Vorschläge und strukturierte Felder; sie überschreiben Nutzereingaben nicht stillschweigend.
+- Verwerfen eines Vorschlags löscht weder die Idee noch frühere Versionen.
+- Der erste KI-Flow für die Ideenbank speichert Idee und Dialog und lässt sich nach erneutem Öffnen fortsetzen.

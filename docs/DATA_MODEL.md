@@ -1,65 +1,77 @@
-# Datenmodell
+# Datenmodell und Migrationsanforderungen
 
 **Stand:** 11. Dezember 2026  
-**Status:** Konkreter Vorschlag; vor Umsetzung mit Bestandsdaten und offenen Entscheidungen abgleichen.
+**Status:** Produktentscheidungen bestätigt; Feld- und Schnittstellendetails sind Phase-1-Planung.
 
-## Beziehungen
+## Kernbeziehungen
 
 ```mermaid
 erDiagram
-  IDEA ||--o{ MASTER_CONTENT : develops_into
-  MASTER_CONTENT ||--o{ CONTENT_ARTIFACT : expressed_as
+  IDEA ||--o{ MASTER_CONTENT : develops
+  MASTER_CONTENT ||--o{ CONTENT_ARTIFACT : shapes
   CONTENT_ARTIFACT ||--o{ PUBLICATION : scheduled_as
-  IDEA ||--o{ CONVERSATION : discusses
-  MASTER_CONTENT ||--o{ CONVERSATION : discusses
-  CONTENT_ARTIFACT ||--o{ CONVERSATION : discusses
-  BRAND_PROFILE ||--o{ MASTER_CONTENT : informs
-  BRAND_PROFILE ||--o{ CONTENT_ARTIFACT : shapes
-  TOPIC ||--o{ IDEA_TOPIC : classifies
-  IDEA ||--o{ IDEA_TOPIC : has
+  IDEA ||--o{ CONVERSATION : has
+  MASTER_CONTENT ||--o{ CONVERSATION : has
+  CONTENT_ARTIFACT ||--o{ CONVERSATION : has
+  BRAND_PROFILE ||--o{ MASTER_CONTENT : primary_profile
+  SOURCE }o--o{ IDEA : supports
+  SOURCE }o--o{ MASTER_CONTENT : supports
+  ASSET }o--o{ IDEA : attached_to
 ```
 
-Alle Hauptobjekte erhalten stabile, nicht aus Titeln abgeleitete IDs. Beziehungen speichern IDs; gelöschte oder archivierte Referenzen dürfen die übrige Historie nicht unlesbar machen.
+Jedes Objekt hat eine stabile ID. Ein Idea Record bleibt erhalten und kann beliebig viele Master Contents besitzen. Jeder Master Content hat genau ein primäres Brand Profile. Ein Master Content kann mehrere Content Artifacts, ein Artifact mehrere Publications haben.
 
-## Vorgeschlagene Entitäten
+## Entitäten
 
-| Entität | Wesentliche Felder | Beziehung und Zweck |
+| Entität | Pflichtfelder | Optionale bzw. gemeinsame Felder |
 |---|---|---|
-| `Idea` | `id`, `title`, `originalInput`, `coreIdea`, `assessment`, `potential`, `createdAt`, `updatedAt`, `status`, optionale `primaryProfileId` | Ursprünglicher Gedanke und Quellen; bleibt über alle Stufen erhalten |
-| `MasterContent` | `id`, `ideaId`, `title`, `profileId`, `profileVersionId`, `context`, `thesis`, `standpoint`, `arguments[]`, `evidence[]`, `counterperspectives[]`, `conclusion`, `openQuestions[]`, `status`, `version` | Eine Idee kann mehrere unabhängige oder alternative inhaltliche Ausarbeitungen besitzen |
-| `ContentArtifact` | `id`, `masterContentId`, `profileId`, `profileVersionId`, `channel`, `format`, `audience`, `title`, `body`, `status`, `variantOf`, `createdAt`, `updatedAt` | Ein Master Content kann mehrere kanal- oder formatbezogene Artefakte hervorbringen |
-| `Publication` | `id`, `contentArtifactId`, `profileId`, `channel`, `accountRef`, `plannedAt`, `approvalStatus`, `publicationStatus`, `publishedAt`, `url`, `assetRefs[]` | Ein Artefakt kann mehrere geplante oder erfolgte Veröffentlichungen haben |
-| `Conversation` | `id`, `ownerType`, `ownerId`, `stage`, `createdAt`, `updatedAt`, `messages[]` oder Message-Referenzen | Chatdialog bleibt dem fachlichen Objekt und der Stufe zugeordnet |
-| `RecordVersion` | `id`, `ownerType`, `ownerId`, `versionNumber`, `createdAt`, `author`, `changeSummary`, `snapshot` | Wiederherstellbare Fassungen strukturierter Ergebnisse |
-| `Topic` | `id`, `name`, `description`, `status`, `createdAt`, `updatedAt` | Globale Taxonomie; Beziehungen als IDs statt freier Namensduplikate |
-| `Asset` | `id`, `name`, `mediaType`, `kind`, `storageRef`, `metadata`, `createdAt`, `updatedAt`, `sourceRef` | Globale Metadaten und Ablagereferenz für Bild, Dokument, Video, Audio, Link oder Quelle |
-| `BrandProfile` | bestehende Identitäts-, Werte-, Positionierungs-, Strategie-, Tone-of-Voice-, Guidelines-, POV- und Referenzdaten plus IDs/Versionen | Globale Quelle für persönliche und Corporate Profiles; keine Kopie in Agenten |
-| `AgentProfile` | `id`, `name`, `description`, `icon`, `status`, `instructions`, `contextPolicy`, optionale technische Overrides | Funktionsbeschreibung und begrenzte Kontextfreigabe pro Arbeitsbereich |
+| `Idea` | `id`, `originalInput` oder entsprechender Originalinhalt | Titel, Kerngedanke, Bewertung, Themen-IDs, Quelle-/Asset-Referenzen, Zeitstempel, Archivierungs-/Arbeitsstatus |
+| `MasterContent` | `id`, `ideaId`, `title`, `primaryBrandProfileId`, `centralStatement` | Kontext und frei erweiterbare Abschnitte, Quellen, Asset-Referenzen, Status, Revisionen, Zeitstempel |
+| `ContentArtifact` | `id`, `masterContentId`, `brandProfileId`, `channel`, `format`, `body` | Titel, Status, Variantenbezug, Asset-/Quellenreferenzen, Profilversion und Zeitstempel |
+| `Publication` | `id`, `contentArtifactId`, `brandProfileId`, `channel`, `account`, `publicationDate`, `status` | `url`, Zeitstempel |
+| `Source` | `id` | URL oder Herkunftsreferenz, Titel, Autor/Herausgeber, Datum, Abrufzeit, Notiz/Beleg, Metadaten |
+| `Asset` | `id`, `name`, `kind` | MIME-Type, Metadaten, `blobRef`/Speicherreferenz, Zeitstempel |
+| `Conversation` / `Message` | stabile IDs, Owner-Referenz und Prozessstufe; Message-Text und Reihenfolge | Rolle, Zeitstempel, Agent-/Modellmetadaten soweit später erforderlich |
+| `RecordVersion` | ID, Objektart/-ID, Versionsnummer, Snapshot | Änderungszeit und knappe Änderungsbeschreibung |
+| `BrandProfile` | bestehende Profil-ID und Inhalte | Bestehende Profilversionen und Referenzen |
+| `AgentProfile` | ID, Name, Beschreibung, Icon, Status, Instructions | Ressourcenfreigabe; keine duplizierten Brand-Inhalte |
 
-## Gemeinsame Felder und Referenzen
+Master-Content-Abschnitte sollen flexibel bleiben, beispielsweise `sections: [{id, label, content, position}]`. Fachlich bekannte Abschnitte wie Argumentation, Belege und Gegenperspektiven können in der UI angeboten werden, bleiben aber optional und dürfen unvollständiges Speichern nicht verhindern.
 
-Hauptobjekte führen `createdAt` und `updatedAt`; sofern hilfreich zusätzlich `createdBy`/`updatedBy`. Quellen werden als eigene Referenzen mit URL, Titel, Herausgeber, Veröffentlichungsdatum, Abrufdatum und Belegnotiz modelliert oder zunächst als standardisierte `SourceReference` gespeichert. Assets werden per `assetId`, Themen per `topicId`, Profile per `profileId` und Ursprünge über typisierte `artifactRefs` verbunden.
+## Status und Übergänge
 
-Profilbezug sollte nach Möglichkeit sowohl die stabile Profil-ID als auch die beim Erarbeiten verwendete Profilversion referenzieren. So ist erkennbar, welche Markenbasis eine These oder ein Text verwendet hat. Der genaue Snapshot-Umfang ist noch offen.
+Ideen bleiben unabhängig von nachgelagerten Objekten in der Ideenbank sichtbar. Die Liste bietet Filter wie „ohne Master Content“; der Entwicklungsstand wird aus verknüpften Records bzw. deren eigenem Status abgeleitet und nicht als einziger globaler Ideenstatus gespeichert.
 
-## Statusmodelle (Vorschlag)
+Stufenübergänge sind einfache Nutzerentscheidungen. Die Statuswerte sollen klein und je Entität geführt werden; die endgültigen Werte werden in Phase 1 festgelegt. Für Publications genügt ein einfacher Status, etwa geplant/veröffentlicht/abgebrochen. Es gibt keinen mehrstufigen Freigabeworkflow.
 
-Statuswerte gelten pro Objekt, nicht als einziger globaler Ideenstatus:
+## Profilbindung
 
-- `Idea`: `captured`, `in_review`, `archived`.
-- `MasterContent`: `draft`, `in_progress`, `ready`, `archived`.
-- `ContentArtifact`: bestehende Werte `Entwurf`, `In Bearbeitung`, `Freigegeben`, `Archiviert` können zunächst erhalten und später konsistent normalisiert werden.
-- `Publication.approvalStatus`: `not_required`, `pending`, `approved`, `rejected`.
-- `Publication.publicationStatus`: `planned`, `scheduled`, `published`, `cancelled`, `failed`.
+`MasterContent.primaryBrandProfileId` ist genau eine aktive Profilreferenz. Content Artifacts übernehmen dieses Profil. Für Nachvollziehbarkeit soll die verwendete Profilversion referenzierbar sein. Ein Profilwechsel im Content Studio wird nicht als einfacher Metadatenwechsel behandelt: Er erfordert Rückkehr in die Themenwerkstatt und eine inhaltliche Prüfung.
 
-Übergänge der Workflow-Ansichten ergeben sich aus dem Vorhandensein und Status verknüpfter Objekte: Eine Idee kann in der Ideenbank sichtbar bleiben, während eine oder mehrere Master-Content-Ausarbeitungen in Arbeit sind und Artefakte zur Freigabe stehen.
+## Quellen, Assets und Dialoge
 
-## Versionierung und Dialoge
+Quellen sind eigenständige globale Objekte, die von Idee, Master Content und Artefakten gemeinsam referenziert werden können. Assets sind ebenfalls global katalogisiert. Phase 1 kann vorhandene Binärdateien in IndexedDB belassen und im Domain Model nur ihre ID sowie Metadaten führen.
 
-Jede inhaltlich relevante Änderung am Master Content und Content Artifact soll eine nachvollziehbare Revision ermöglichen; Chatnachrichten selbst ersetzen keine fachliche Version. Versionen verweisen auf Urheber, Zeit, Änderungshinweis und einen wiederherstellbaren Snapshot. Konfigurationsversionen für Brand Profiles und Agenten bleiben von Content-Versionen getrennt.
+Chatdialoge und strukturierte Ergebnisse sind getrennte Records. Dialoge gehören zu einem Objekt und einer Stufe. Die jeweils letzte Nutzer- oder Agentenänderung wird direkt in das strukturierte Ergebnis übernommen und versioniert; ein Chattranskript allein gilt nicht als gesichertes Arbeitsergebnis.
 
-## Migration und Rückwärtskompatibilität
+## Bestand und verlustfreie Migration
 
-Vor einer Migration müssen aktuelle lokale Schlüssel und Schema-Versionen dokumentiert und exportierbar sein. Bestehende `Idea`-Records werden ohne Verlust ihrer IDs, Originaltexte, Themen, Links, Dateien, Notizen und Profileinstellungen übernommen. Der bestehende Status `Übergeben` ist ein Migrationssignal für die Themenwerkstatt, kein Ersatz für einen neuen Master Content. Bestehende `ContentArtifact`-Objekte behalten IDs, Texte, Metadaten, Profilversionsbezüge und `variantOf`; ihre Quellen werden nach Möglichkeit einem neuen Master Content zugeordnet oder als nachvollziehbare Legacy-Quelle markiert.
+Vorhandene Speicher:
 
-`self-marketing-files` und Konfigurationsspeicher sind separat zu berücksichtigen. Keine Migration darf lokale Binärdaten, Konfigurationsversionen oder Export-/Importfähigkeit stillschweigend verwerfen. Ein persistenter Migrationsstatus und eine Wiederherstellungsstrategie sind vor dem Implementierungsstart festzulegen.
+- `localStorage`: `self-marketing-workspace-v2`, `self-marketing-dark`, `self-marketing-artifacts-v1`, `self-marketing-event-context-v1`, `self-marketing-rework-drafts-v1`.
+- IndexedDB `self-marketing-configuration` / Store `configuration` / Key `workspace`: bestehende Konfigurationsbundle-Daten inkl. Profile-, Agenten- und Konfigurationsversionen.
+- IndexedDB `self-marketing-files` / Store `files`: Binärdateien; ihre IDs werden aus den Ideenreferenzen benötigt.
+
+Migration muss insbesondere erhalten:
+
+- Jede Idea-ID, Originaltext, Titel, Themenfeld, Status, Notizen, Links, Zeitstempel, Datei-IDs und vorhandene Kontext-/Profilreferenzen.
+- Alle Content-Artifact-IDs, Titel, Text, Kanal, Format, Status, Quellen-Snapshot, `variantOf`, Profil- und Profilversionsreferenzen.
+- Konfigurationsbundles, Schema-/Versionshistorien, Referenzen, Agenten und Brand Profiles.
+- Weiterverarbeitungsentwürfe und ihre Eingabe-, Kontext-, Quellen- und Asset-Referenzen.
+- Alle IndexedDB-Dateien einschließlich ihrer ursprünglichen IDs und Metadaten.
+
+Bestehender Ideenstatus `Übergeben` darf nicht automatisch ein Master Content erzeugen. Bestehende Content Artifacts, deren Quelle derzeit direkt eine Idee ist, bleiben als Legacy-Artefakt erhalten und werden nicht mit einem erfundenen Master Content verknüpft. Fehlende Beziehungen werden als Legacy/Ursprungshinweis dokumentiert, bis eine belastbare Zuordnung möglich ist.
+
+## Phase-1-Migrationsschutz
+
+Vor Migration wird ein vollständiger, wiederherstellbarer Export aller Stores angelegt. Migrationslauf muss schema-versioniert, wiederholbar oder transaktional und ohne Löschen der Quelle sein. Nach Übernahme werden Counts, IDs, Referenzintegrität und Binärdaten geprüft. Bei Abweichungen wird nicht auf den neuen Bestand umgeschaltet; Wiederherstellung aus dem Backup muss möglich sein.

@@ -1,74 +1,87 @@
-# Entwicklungs- und Refactoring-Plan
+# Entwicklungsplan und Phase-1-Vorschlag
 
 **Stand:** 11. Dezember 2026  
-**Status:** Sequenzvorschlag. Die Umsetzung beginnt erst nach ausdrücklicher Freigabe.
+**Status:** Reihenfolge bestätigt. Phase 0 läuft; Phase 1 ist noch nicht freigegeben.
 
-## Phase 0 – Grundlagen und Sicherung
+## Verbindliche Reihenfolge
 
-- Ist-Architektur, Datenformate, lokale Speicherorte und vorhandene Konfigurationsmigrationen dokumentieren.
-- Vorhandene Ideen, Artefakte, Profile, Dateien und Versionen als Test-/Migrationsfixtures sichern, ohne Nutzerdaten zu verändern.
-- Git-Verfügbarkeit klären. Der vorliegende Projektordner enthält aktuell kein `.git`; deshalb wurde vor der Dokumentation ein lokales Archiv des Ausgangsstands unter `/tmp/self-marketing-baseline-2026-12-11.tar.gz` erstellt.
-- Klären, wie die Anwendung Daten exportiert/importiert und wie Migrationen zurückgerollt werden.
-
-## Phase 1 – Domänenmodell und Adapter
-
-- Zieltypen und Schema-Version festlegen; alte und neue Typen parallel lesen können.
-- Persistenzzugriff aus `src/main.tsx` und UI-Komponenten in Repository-/Storage-Adapter verlagern.
-- Stabile IDs, gemeinsame Zeitstempel, Beziehungen, Versionen und Validierung einführen.
-- Bestehende lokale Daten einmalig und idempotent migrieren; Originaldaten vor Bestätigung erhalten.
-
-## Phase 2 – Repository und Lifecycle-Navigation
-
-- Hauptnavigation von numerischen Seitenindizes auf benannte Routen/Bereiche umstellen.
-- Einheitliche Repository-Listen mit Suche, Filtern, Sortierung und Beziehungsvorschau erstellen.
-- Bestehenden Ideen-Capture-Flow, Brand Profile, Themenverwaltung, Content-Artefakte und Event Sammler schrittweise integrieren.
-- Platzhalterbereiche Publikation und Asset Library als interne Verwaltungsansichten ergänzen.
-
-## Phase 3 – Themenwerkstatt und Master Content
-
-- Eigenständige Master-Content-Entität und Bearbeitungsansicht einführen.
-- Bestehende Übergabe-Statuswerte nachvollziehbar auf neue Beziehungen abbilden.
-- Dialogverläufe von strukturierten Ergebnissen trennen und pro Record/Stufe referenzieren.
-- Quellen, Argumente, Gegenperspektiven, offene Fragen und revisionsfähige Ergebnisse unterstützen.
-
-## Phase 4 – Stage Workspaces und Content Studio
-
-- Drei-Spalten-Workspace mit anpassbaren Bereichen und mobilem Umschalten implementieren.
-- Themenwerkstatt-Ergebnis und Content-Vorschau fortlaufend neben dem Chat darstellen.
-- Bestehende Content-Studio-Erstellung so umbauen, dass sie von Master Content ausgeht und mehrere Artefakte/Varianten unterstützt.
-- Rücksprünge und Herkunftsverfolgung ohne Kopieren realisieren.
-
-## Phase 5 – Publikation und globale Ressourcen
-
-- Publication-Records mit Freigabe, geplantem Datum, Konto-Referenz und Status einführen.
-- Asset-Metadaten zentralisieren und bestehende Binärspeicherung kontrolliert anbinden.
-- Kalender- und Publishing-Integrationen bleiben separate, spätere Entscheidungen.
-
-## Phase 6 – Agentenmodell vorbereiten
-
-- Agentenprofil auf Name, Beschreibung, Icon, Status, Instructions, globalen Kontextzugriff und optionale technische Overrides reduzieren.
-- Alte I/O-, Handover- und Schnittstellenfelder zunächst in Migration/Export bewahren, danach nach bestätigter Übergangsfrist entfernen.
-- Kein KI-Provider und keine Agent Runtime in diesem Refactoring anschließen.
-
-## Phase 7 – Qualität und Übergang
-
-- Vorhandene Datenmigration anhand realitätsnaher, anonymisierter Fixtures prüfen.
-- Browser-Flows für Erfassen, Weiterentwickeln, Varianten, Versionen und Publikationsplanung durchgehen.
-- Export-/Import- und Wiederherstellungspfad prüfen.
-- Migrations- und Nutzerhinweise aktualisieren.
-
-## Risiken und Gegenmaßnahmen
-
-| Risiko | Gegenmaßnahme |
+| Phase | Ergebnis |
 |---|---|
-| Lokale Daten gehen bei Schemawechsel verloren | Vorab-Export, idempotente Migration, alte Felder erhalten und Wiederherstellung ermöglichen |
-| Bestehende `Übergeben`-Ideen werden fälschlich als fertige These behandelt | Übergabestatus als Herkunftssignal migrieren; Master Content nicht ohne inhaltliche Prüfung fingieren |
-| Agenten-Schema wird zu früh entfernt | Legacy-Felder versioniert erhalten; schrittweise Migration und Exportkompatibilität |
-| Profilinformationen vermischen sich | Profil-ID und Version an Arbeitsergebnissen führen; Zugriffsregeln zentral prüfen |
-| Browser-Speicher wächst durch Dateien und Versionen | Metadaten und Binärdaten trennen; Größen- und Aufbewahrungsstrategie vor zentraler Asset Library festlegen |
-| UI-Umbau blockiert vorhandene Funktionen | Bereiche schrittweise hinter stabilen Repository-Schnittstellen ablösen |
-| Nutzer erwartet sofortige KI oder Veröffentlichung | Oberfläche klar als lokal/assistenzbereit kennzeichnen, bis echte Integration ausdrücklich beauftragt ist |
+| 0 – Versionsverwaltung, Datensicherung, Migrationsvorbereitung | Verlässlicher Quellcode-Stand, separates vollständiges Browserdaten-Backup, Wiederherstellung und Migrationsinventar |
+| 1 – Zentrales Domänenmodell und Persistenzadapter | Fachliche Records und lokale austauschbare Adapter mit verlustfreier Migration |
+| 2 – Repository, Lifecycle-Navigation und gemeinsamer Workspace | Repository-Ansichten und Idea Workspace mit dauerhaft sichtbarem Lifecycle, Chat und Ergebnis |
+| 3 – Vollständig funktionsfähige Ideenbank | Erfassen, bearbeiten, suchen, filtern, verknüpfen, wieder öffnen und lokal speichern ohne KI |
+| 4 – Erste echte KI-Anbindung für die Ideenbank | Vollständiger Dialog von Interpretation bis dauerhaftem Wiederöffnen |
+| 5 – Themenwerkstatt mit Profilabgleich und Recherche | Master Contents entwickeln, Quellen verbinden und Brand Profile prüfen |
+| 6 – Content Studio | Master Contents in mehrere Artefakte übersetzen, Profil erben, Varianten bearbeiten |
+| 7 – Publikationsverwaltung | Schlanke Publishing-Metadaten und mehrere Veröffentlichungen pro Artefakt verwalten |
+| 8 – Weitergehende Automatisierung und externe Integrationen | Nur nach gesonderter Produkt- und Sicherheitsentscheidung |
 
-## Abnahmepunkte pro Phase
+Die Auswahl von KI-Provider, Modell und technischer KI-Architektur erfolgt in einem separaten Auftrag. Phase 1 bis 3 enthalten keine echte KI-Anbindung.
 
-Jede Phase erhält vor Beginn konkrete Akzeptanzkriterien. Insbesondere muss eine Migration nachweislich Titel, Originaltexte, Links, Anhänge, Themenzuordnungen, Brand Profile, Versionen und Content-Varianten erhalten. Die Kriterien werden mit dem Nutzer vor Implementierungsbeginn abgestimmt.
+## Phase 0 – aktuelle Vorbereitung
+
+### Bereits erledigt
+
+- GitHub-Repository und Entwicklungsbranch `feature/repository-architecture` sind eingerichtet; initialer Commit `82162fb` ist auf GitHub vorhanden.
+- `.gitignore` schließt Build-Artefakte, Abhängigkeiten, Credentials, Environment-Dateien, lokale Datenbanken, Browserdaten, Backups, Exporte und persönliche/vertrauliche Arbeitsordner aus.
+- Bestehendes Datenmodell und Speicherorte wurden inventarisiert und in [DATA_MODEL.md](DATA_MODEL.md) dokumentiert.
+- Projektvorgaben, Produktentscheidungen und neuer Entwicklungsplan sind aktualisiert. Git-Änderungen werden gemäß Nutzeranweisung manuell gesichert.
+
+### Noch abzuschließen
+
+- Vollständigen, origin-spezifischen Export von localStorage, beiden IndexedDB-Datenbanken und Datei-Blobs erzeugen.
+- Export getrennt vom Git-Repository dauerhaft sichern und Wiederherstellung anhand einer separaten Browser-Umgebung prüfen.
+- Inventar und Verifikationsdaten (Ursprungs-Origin, Exportzeit, Schlüssel/Stores, Record-/Blob-Anzahlen und Prüfsummen) zum Backup legen, ohne Inhalte offenzulegen.
+- Phase-1-Abnahmekriterien in diesem Dokument vor Beginn mit dem Nutzer abstimmen.
+
+## Phase 1 – konkreter Implementierungsvorschlag
+
+Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapter, ohne sichtbaren Workflow-Umbau und ohne Backend.
+
+1. **Schema festlegen:** Versionierte Typen für Idea, Master Content, Content Artifact, Publication, Source, Asset-Metadaten, Conversation/Message, Brand Profile und Agent Profile. Stabile IDs und Beziehungen; eigenständige Statuswerte je Record.
+2. **Speicher kapseln:** asynchrone Repository-Schnittstellen für die Fachobjekte und ein `LocalPersistenceAdapter`, der localStorage und die beiden bestehenden IndexedDB-Datenbanken anspricht. UI-Komponenten greifen nicht direkt auf Browser-Speicher zu.
+3. **Migration ergänzen:** alte Schlüssel und `ConfigurationBundle`-Schema lesen, neues Schema einmalig und wiederholbar migrieren. Originaldaten bleiben bis zur verifizierten Abnahme unverändert verfügbar.
+4. **Legacy-Inhalte erhalten:** `Übergeben`-Ideen werden Ideen mit diesem bisherigen Status; daraus entsteht kein automatischer Master Content. Bestehende Artefakte bleiben erhalten und behalten ihre direkte Idee-/Thema-Herkunft.
+5. **Globale Ressourcen referenzieren:** Source erhält stabile eigene IDs. Asset-Metadaten verweisen auf vorhandene IndexedDB-Blobs, ohne Binärdaten zu verschieben. Brand Profiles und Agenten bleiben global.
+6. **Export und Restore festlegen:** versionierter Snapshot der Datenstores wird lesbar und vollständig importierbar; Fehler beim Import lassen den bisherigen Bestand unverändert.
+
+### Akzeptanzkriterien Phase 1
+
+1. Jeder Record-Typ hat stabile ID, Erstellungs-/Änderungsdatum und einen eigenen Status, wo fachlich erforderlich.
+2. Eine Idee ist unabhängig von ihren Kindern abrufbar. Ein Idea Record bleibt auffindbar, selbst wenn Master Content oder Artefakte existieren.
+3. Ein Master Content besitzt ein primäres Brand Profile, Titel und zentrale Aussage; zusätzliche Sektionen sind optional und beliebig erweiterbar.
+4. Ein Master Content verweist auf genau eine Idee. Mehrere Master Contents pro Idee sind möglich; Artefakte übernehmen den Profilbezug ihres Master Contents.
+5. Ein Source-Record kann von mehreren Ideen, Master Contents oder Artefakten referenziert werden. Asset-Metadaten und Binärdaten bleiben separat, stabile IDs erhalten.
+6. Chatverlauf und strukturiertes Ergebnis werden separat, aber mit derselben Owner-ID und Stufe gespeichert.
+7. Alle vorhandenen Daten aus localStorage und IndexedDB bleiben nach Migration erhalten: gleiche Record-IDs, gleiche Anzahl und Zuordnung der Anhänge, Konfigurationsversionen sowie Quellen-/Profilreferenzen.
+8. Vorhandene `Übergeben`-Ideen erzeugen keinen Master Content. Bestehende Content Artifacts werden nicht in neue Master Contents umgedeutet.
+9. Migration kann nach Unterbrechung sicher erneut gestartet werden. Ein Fehler schaltet nicht auf einen Teilbestand um; das Phase-0-Backup stellt den Ausgangsstand wieder her.
+10. Anwendung und Persistenz sind über Interfaces getrennt. Der erste Adapter bleibt lokal und verwendet bestehende Browsertechnologien; die Schnittstelle zwingt keine konkrete spätere Datenbank auf.
+11. Export-/Restore-Rundlauf in einem getrennten Browserprofil stellt Records und Binärdateien mit denselben IDs wieder her.
+
+Diese Kriterien sind Design- und Abnahmevorgaben; sie bedeuten nicht, dass Phase 1 schon umgesetzt oder getestet wurde.
+
+## Phase 4 – verbindlicher erster KI-Anwendungsfall
+
+1. Nutzer gibt eine Idee ein.
+2. Agent interpretiert und bewertet sie.
+3. Strukturiertes Ergebnis erscheint neben dem Chat.
+4. Nutzer diskutiert und korrigiert die Interpretation.
+5. Ergebnis wird unmittelbar aktualisiert.
+6. Idee und Gespräch werden dauerhaft gespeichert.
+7. Idee lässt sich später mit Dialog und Ergebnis wieder öffnen.
+
+## Risiken und Schutzmaßnahmen
+
+| Risiko | Schutzmaßnahme |
+|---|---|
+| Browserdaten oder Dateien werden versehentlich überschrieben | Backup vor Codeänderungen, getrennte Restore-Prüfung, keine destruktive Migration |
+| Legacy-Inhalte werden falsch klassifiziert | Keine automatischen Master-Content-Erzeugungen; Herkunft explizit bewahren |
+| Datenbankwechsel erzeugt UI-Kopplung | Asynchrone Repository-Interfaces; Web-Speicher nur im Adapter |
+| Profilwechsel verändert unbemerkt eine Perspektive | Content Studio übernimmt Profil; Änderungen durchlaufen Themenwerkstatt |
+| Frühe KI-Wahl bindet das Produkt an einen Provider | Provider/Modell/Architektur bleiben eigenständige spätere Entscheidung |
+
+## Sicherung nach jeder Entwicklungsphase
+
+Git-Commits und Pushes führt der Nutzer manuell aus. Nach Abschluss jeder Phase werden konkrete Terminalbefehle für Commit und Push auf `feature/repository-architecture` ausgegeben. Vor Push bleiben Geheimnisse, Nutzdaten-Backups und lokale Browserdaten ausgeschlossen.

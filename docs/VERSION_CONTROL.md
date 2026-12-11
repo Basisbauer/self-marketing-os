@@ -11,19 +11,21 @@ Browserdaten liegen außerhalb des Projektordners und werden nicht durch Git ode
 ## Tatsächlicher Einrichtungsstatus
 
 - Das lokale Repository ist initialisiert. `main` ist der Hauptbranch.
-- Der initiale Commit ist `82162fb` (`Initial baseline before architecture refactoring`).
+- `main` und `origin/main` zeigen auf `82162fb` (`Initial baseline before architecture refactoring`).
 - `origin` verweist auf `https://github.com/Basisbauer/self-marketing-os.git`.
-- Der Entwicklungsbranch `feature/repository-architecture` existiert lokal und verfolgt `origin/feature/repository-architecture`.
-- Zum Prüfzeitpunkt zeigen `main`, `feature/repository-architecture`, `origin/main` und `origin/feature/repository-architecture` auf den initialen Commit `82162fb`.
-- Der aktive Branch ist `feature/repository-architecture`. Vor dieser Dokumentationsaktualisierung war der Arbeitsbaum sauber; aktuell ist nur diese Datei geändert.
+- Der Entwicklungsbranch `feature/repository-architecture` existiert lokal, verfolgt `origin/feature/repository-architecture` und steht aktuell auf `db56ad8` (`Update version control documentation`).
+- Der aktive Branch ist `feature/repository-architecture` und verfolgt `origin/feature/repository-architecture`.
+- Der Branch ist zum Prüfzeitpunkt gegenüber seinem Upstream sauber; die aktuellen Dokumentationsänderungen sind noch nicht committet.
 - Das Refactoring wurde noch nicht begonnen.
 
 ## Schreibrechte in der aktuellen Codex-Ausführung
 
-Git-Metadaten und Status lassen sich lesen, aber `.git` ist in dieser Ausführung nicht beschreibbar. Ein unveränderlicher Schreibtest in `.git` ist fehlgeschlagen. Daher kann Codex die Git-Indexdatei oder Referenzen aktuell nicht aktualisieren. Die Änderung an dieser Dokumentation bleibt bis zur Wiederherstellung der Schreibrechte eine nicht committete Worktree-Änderung.
+Git-Metadaten und Status lassen sich lesen, aber `.git` ist in dieser Ausführung nicht beschreibbar. Ein unveränderlicher Schreibtest in `.git` ist fehlgeschlagen. Daher kann Codex die Git-Indexdatei oder Referenzen nicht aktualisieren. Die Änderungen an Projektdokumentation und Phase-0-Vorbereitung bleiben bis zum manuellen Commit uncommittete Worktree-Änderungen.
 
 ## Sicherheit und Browserdaten
 
-Die Einrichtung und der Push wurden außerhalb von Codex abgeschlossen. Die Remote-URL ist eingetragen. Browserdaten liegen außerhalb des Projektordners und sind nicht Bestandteil des Git-Repositories. Siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md) für Speicherorte, den begrenzten Konfigurationsexport und separate Sicherungswege.
+Die Einrichtung und der initiale Push wurden außerhalb von Codex abgeschlossen. Die Remote-URL ist eingetragen. Nutzerdaten aus dem Browser liegen außerhalb des Projektordners und sind nicht Bestandteil des Git-Repositories. Vollständiges Backup und Restore stehen in Phase 0 noch aus; siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md).
+
+Der aktuelle Dateiumfang enthält Anwendungscode, Konfiguration ohne lokale Nutzdaten und Projektdokumentation. Ein gezielter Scan der getrackten Dateien auf gängige API-Key-, GitHub-Token-, AWS-Key- und Private-Key-Muster ergab keine Treffer. Das ist eine Musterprüfung und ersetzt keine inhaltliche Prüfung jeder neuen Datei. Die lokale Browserdaten-Sicherung ist durch `.gitignore` ausgeschlossen.
 
 Zugangsdaten gehören nicht in die Remote-URL oder Projektdateien. Änderungen an der Repository-Architektur beginnen erst nach ausdrücklicher Freigabe der Spezifikation und des Plans.

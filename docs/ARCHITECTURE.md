@@ -1,67 +1,61 @@
 # Zielarchitektur
 
 **Stand:** 11. Dezember 2026  
-**Status:** Architekturvorschlag für gemeinsame Prüfung.
+**Status:** Architekturentscheidungen bestätigt; Implementierung noch nicht begonnen.
 
-## Architekturprinzipien
+## Prinzipien
 
-1. Das Repository und seine fachlichen Objekte sind die maßgebliche Datenbasis.
-2. Prozessstufen sind Ansichten und Arbeitsbereiche auf verknüpften Objekten, keine isolierten Agenten-Postfächer.
-3. Agenten stellen Verhalten und Unterstützung bereit; sie definieren weder Objektmodell noch Workflow-Übergänge.
-4. Chatnachrichten, strukturierte Arbeitsergebnisse und Versionen sind getrennte, referenzierte Daten.
-5. Brand Profiles, Themenfelder und Assets werden zentral verwaltet.
-6. Übergänge und Übernahmen bleiben nutzergesteuert. KI-Vorschläge dürfen keine Freigabe oder Veröffentlichung auslösen.
-7. Bestehende, geeignete UI- und Konfigurationsbausteine werden weiterverwendet; Migrationen müssen vorhandene lokale Daten erhalten.
+1. Das zentrale Repository verwaltet Ideen und alle verknüpften Arbeitsergebnisse.
+2. Prozessstufen sind Sichten und Arbeitsbereiche auf denselben Records, keine isolierten Agenten-Postfächer.
+3. Der Nutzer steuert einfache Übergänge und Profilentscheidungen.
+4. Chat, strukturierte Ergebnisse und Versionen sind getrennt gespeichert und direkt verknüpft.
+5. Nutzerdaten werden vollständig bewahrt; Legacy-Daten werden nicht durch Vermutungen in neue fertige Objekte umgewandelt.
+6. Persistenz ist über Adapter austauschbar. Lokale Ablage ist der erste Adapter; spätere zentrale Datenbank und geräteübergreifende Nutzung bleiben möglich.
+7. Agentenverhalten liegt im Agentenprofil, globale Ressourcen und technische Standards werden zentral verwaltet.
+
+## Bestand
+
+Die Anwendung ist ein React 19/TypeScript/Vite-Frontend ohne Backend. `src/main.tsx` bündelt Navigation und Workspace-Zustand. Idee und Content Artifact existieren; Master Content und Publication sind nicht eigenständige Entitäten. Die Themenwerkstatt wird derzeit im Wesentlichen über den Ideenstatus `Übergeben` abgebildet. Content-Artefakte können direkt aus einer Idee oder einem freien Thema entstehen.
+
+Persistenz:
+
+- `localStorage`: `self-marketing-workspace-v2` (Ideen und Themen), `self-marketing-dark`, `self-marketing-artifacts-v1`, `self-marketing-event-context-v1`, `self-marketing-rework-drafts-v1`.
+- IndexedDB `self-marketing-configuration`, Store `configuration`, Key `workspace`: Brand Profiles, Agenten, Referenzen, Einstellungen und Versionen.
+- IndexedDB `self-marketing-files`, Store `files`: angehängte Binärdateien, indiziert über IDs, auf die Ideen verweisen.
+
+Die Konfiguration besitzt bereits Schema-Validierung und Migration in `src/config/validation.ts` und `src/config/repository.ts`. Brand Profile, globale Themen-/Asset-Referenzen und Konfigurationsversionen sind teilweise vorhanden. Agentenmodelle enthalten ältere Input-/Output-, Handover- und Tool-Felder. Event Sammler ist ein eigener, ergänzender Bereich. Publishing, Redaktionsplanung und Knowledge Base sind derzeit Platzhalter.
 
 ## Zielkomponenten
 
-| Komponente | Verantwortung |
+| Komponente | Zuständigkeit |
 |---|---|
-| Repository | Fachliche Records, Beziehungen, Suche/Filter und Lifecycle-Zugriff |
-| Workflow-Ansichten | Ideenbank, Themenwerkstatt, Content Studio und Publikation; jeweils gefilterte Sicht auf dieselben Records |
-| Workspace | Stufenspezifischer Chat, rechts persistentes strukturiertes Ergebnis, Navigation und Kontext |
-| Agent Runtime (spätere Phase) | Assistierte Dialoge und überprüfbare automatische Vorschläge; noch nicht anzubinden |
-| Brand Profile Service | Profile, Point of View, redaktionelle Leitlinien, Referenzen und Versionen |
-| Topic Service | Globale Themenfelder und Zuordnungen |
-| Asset Library | Zentrale Metadaten und Asset-Referenzen; Binärspeicherung gesondert abstrahieren |
-| Publication Planner | Geplante und tatsächliche Publikationsdatensätze; externe Veröffentlichung bleibt außerhalb des aktuellen Umfangs |
-| Local Persistence Adapter | Bestehende Browser-Speicherung hinter einer austauschbaren Schnittstelle; spätere Datenbankwahl offen |
+| Domain Model | Idea, Master Content, Content Artifact, Publication, Source, Asset, Conversation und Versionen mit stabilen IDs und Beziehungen |
+| Repository Layer | Suche, Filter, Abfragen und Änderungen an fachlichen Records |
+| Persistence Adapters | Speichern/Laden ohne UI-Abhängigkeit von `localStorage` oder IndexedDB; zunächst lokaler Adapter, später austauschbar |
+| Idea Workspace | Lifecycle-Navigation für alle verknüpften Ergebnisse; links Prozess-/Ergebnisbaum, Chat und Ergebnis direkt verbunden |
+| Resource Services | Globale Brand Profiles, Themen, Quellen und Asset-Metadaten |
+| Agent Configuration | Kleine Funktionsprofile und Ressourcenzugriff; globale technische Einstellungen |
+| AI Adapter (ab Phase 4) | Providerneutrale Grenze für Ideenbank-Dialog und strukturierte Aktualisierung; genaue Technologie separat zu entscheiden |
 
-## Ist-Architektur (beobachtet)
+## Datenfluss und Änderungsgrenzen
 
-Die aktuelle Anwendung ist ein React 19/TypeScript/Vite-Frontend ohne Backend-Abhängigkeit. `src/main.tsx` hält globale UI-Navigation und Workspace-Zustand zusammen. Die Hauptnavigation ist derzeit indexbasiert. Die Persistenz ist browserlokal:
+- Eine Idee bleibt Ursprungsobjekt und in der Ideenbank sichtbar. Filter können Ideen ohne Master Content anzeigen.
+- Von einer Idee können mehrere Master Contents mit jeweils genau einem primären Brand Profile entstehen.
+- Content Artifacts entstehen aus einem Master Content und übernehmen dessen Brand Profile. Ein Profilwechsel verlangt eine inhaltliche Prüfung in der Themenwerkstatt.
+- Ein Artifact kann mehrere Publikationsdatensätze besitzen.
+- Quellen und Assets sind global referenzierbare Objekte. Binärdaten können vorerst in der bestehenden IndexedDB verbleiben.
+- Bearbeitung eines strukturierten Ergebnisses durch Nutzer oder Agent aktualisiert dasselbe Ergebnisobjekt und dessen Historie; Chat ist nicht der Speicher des Ergebnisses.
 
-- `localStorage`: Workspace-Ideen und Themen in `self-marketing-workspace-v2`, Darstellung in `self-marketing-dark`, Content-Artefakte in `self-marketing-artifacts-v1`, Event-Kontext und Weiterverarbeitungsentwürfe.
-- IndexedDB: Binärdateien unter `self-marketing-files`; Agent-/Brand-Konfiguration in `self-marketing-configuration`.
-- Konfiguration nutzt Schema-Versionen und Validierung/Migration in `src/config/validation.ts` und `src/config/repository.ts`.
+## Adaptervorschlag für Phase 1
 
-Fachlich existieren `Idea` und `ContentArtifact`. Der Themenwerkstatt-Status wird gegenwärtig durch den Ideenstatus `Übergeben` dargestellt; es gibt noch keinen eigenständigen Master-Content-Datensatz. Content-Artefakte referenzieren eine Idee oder ein manuelles Ausgangsthema und speichern Snapshots ausgewählter Brand-Profile-Versionen. Weiterverarbeitungen sind lokale Entwürfe mit Referenzen, Kontext, freigegebenen Assets/Quellen und Zielagent, aber ohne Ausführung.
+UI und fachliche Services sprechen nur mit kleinen, asynchronen Schnittstellen. Vorgesehen sind `IdeaRepository`, `MasterContentRepository`, `ContentArtifactRepository`, `PublicationRepository`, `SourceRepository`, `AssetRepository`, `ConversationRepository`, `BrandProfileRepository` und `AgentProfileRepository`. Ein `LocalPersistenceAdapter` kapselt die vorhandenen Web-Speicher.
 
-`src/config/model.ts` enthält bereits globale Brand Profiles, Points of View, Formate, Referenzbeispiele, Kanäle, Themen-/Asset-Referenzen und Versionen. `src/config/agentModel.ts` enthält ein umfangreiches Agentenschema einschließlich I/O-, Handover-, Tool- und Kontextfeldern. Diese Agentenfelder spiegeln teilweise ältere Workflow-Verantwortung wider und sollten erst nach Inventar und Migrationsdesign vereinfacht werden.
+Der Adaptervertrag muss IDs, Transaktionen bzw. atomare Schreibvorgänge, Schema-Versionen, Export/Import und Wiederherstellung unterstützen. Er darf kein konkretes späteres Datenbankprodukt vorwegnehmen.
 
-Die Navigation zeigt zusätzlich Redaktionsplanung, Publishing und Knowledge Base, die in `src/main.tsx` derzeit Platzhalter sind. Die vorhandene Dokumentation `docs/agent-configuration.md` beschreibt den bestehenden Konfigurationsstand und soll als Ist-/Migrationsreferenz erhalten bleiben.
+## Agenten- und KI-Grenze
 
-## Zielzuständigkeiten und Grenzen
+Agentenprofile enthalten Name, Beschreibung, Icon, Status, Instructions und Ressourcenzugriff. Provider-/Modellstandards und technische Tool-Einstellungen werden zentral konfiguriert. Legacy-Felder bleiben während der Migration lesbar/exportierbar, bis ihre Inhalte sicher überführt sind. Erste echte KI-Ausführung beginnt erst in Phase 4; Provider, Modell und konkrete Architektur sind außerhalb dieses Auftrags.
 
-- **Datenmodell:** fachliche Beziehungen, nicht UI-Position oder Agentenkonfiguration, bestimmen, wo ein Record erscheint.
-- **Stage Workspace:** liest und schreibt strukturierte, versionierbare Stufenergebnisse neben separaten Chatdialogen.
-- **Agent Profile:** Name, Beschreibung, Icon, Status, Instructions und Kontextzugriff; keine doppelte Ablage von Profilwissen und keine Workflow-Orchestrierung per Agenten-zu-Agenten-Konfiguration.
-- **Persistenz:** zunächst lokale Implementierung weiterverwenden, aber Zugriff hinter Repository-Schnittstellen bündeln. Eine externe Datenbank wird nicht vorausgesetzt.
-- **Publishing:** nur interne Planungsrecords. Keine API-Aufrufe oder externe Veröffentlichung im aktuellen Umfang.
+## Sicherheits- und Datenintegrität
 
-## Vorgeschlagene Repository-Schnittstellen
-
-Als Ziel der späteren Refaktorierung, nicht als bereits vorhandene APIs:
-
-- `IdeaRepository`: erstellen, lesen, aktualisieren, archivieren, suchen.
-- `MasterContentRepository`: Ausarbeitungen und Revisionen verwalten.
-- `ArtifactRepository`: Content-Artefakte und Varianten verwalten.
-- `PublicationRepository`: Publikationsvorgänge verwalten.
-- `ConversationRepository`: Dialoge nach Record und Stufe speichern.
-- `AssetRepository`, `TopicRepository`, `BrandProfileRepository`: globale Ressourcen mit stabilen IDs.
-
-## Vorgeschlagener Oberflächenrahmen
-
-Hauptnavigation: Dashboard, Repository; Workflow: Ideenbank, Themenwerkstatt, Content Studio, Publikation; Ressourcen: Event Sammler, Asset Library; Einstellungen: Brand Profiles, Themenfelder, Agenten, globale technische Einstellungen. Bestehende Brand-Profile- und Themenverwaltung wird nach Möglichkeit integriert statt dupliziert.
-
-Listen öffnen gefilterte Repository-Sichten. Ein Workspace zeigt den passenden Dialog und das strukturierte Arbeitsergebnis nebeneinander; auf schmalen Displays sind die Bereiche umschaltbar. Details stehen in [UX_SPEC.md](UX_SPEC.md).
+Profilzugriffe werden zentral geprüft und Inhalte unterschiedlicher Profile nicht vermischt. Migrationen sind wiederholbar oder transaktional, brechen bei unvollständiger Sicherung ab und löschen Quelldaten erst nach erfolgreicher Verifikation nicht. Vollständige Nutzerinhalte und lokale Binärdateien werden vor Phase 1 separat gesichert.
