@@ -1,7 +1,7 @@
 # Datenmodell und Migrationsanforderungen
 
 **Stand:** 11. Dezember 2026  
-**Status:** Produktentscheidungen bestätigt. Kern-Recordtypen und Repository-Verträge sind in `src/domain/` umgesetzt. Die bestehende App wird in Phase 1 noch nicht auf die neue Projektion umgeschaltet.
+**Status:** Produktentscheidungen bestätigt. Kern-Recordtypen, Repository-Verträge, lokaler Adapter und Migration in `src/domain/` sind umgesetzt und Phase 1 ist abgeschlossen. Die tatsächlichen Browserdaten wurden nicht migriert; bestehende App-Speicher bleiben bis zur späteren Anbindung in Phase 2/3 unverändert.
 
 ## Kernbeziehungen
 

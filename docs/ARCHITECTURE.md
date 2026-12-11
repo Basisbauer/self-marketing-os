@@ -1,7 +1,7 @@
 # Zielarchitektur
 
 **Stand:** 11. Dezember 2026  
-**Status:** Architekturentscheidungen bestätigt. Phase 1 implementiert additive Domain Types, Repository-Verträge, einen lokalen Adapter und eine nicht-destruktive Migration. Abnahme wartet auf erfolgreichen vollständigen Produktionsbuild. Phase 2 hat nicht begonnen.
+**Status:** Architekturentscheidungen bestätigt. Phase 1 mit Domain Types, Repository-Verträgen, lokalem Adapter, nicht-destruktiver Migration und erfolgreichem Produktionsbuild ist abgeschlossen. Phase 2 hat nicht begonnen.
 
 ## Prinzipien
 

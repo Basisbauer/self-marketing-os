@@ -1,7 +1,7 @@
 # Entwicklungsplan und Phasenstatus
 
 **Stand:** 11. Dezember 2026  
-**Status:** Phase 0 ist nach persönlicher Datensicherung und ausdrücklicher Risikoakzeptanz freigegeben. Phase 1 ist in Umsetzung; Domänenmodell, Repository-Verträge und lokale, nicht-destruktive Migration sind implementiert. Die Phase-1-Abnahme bleibt bis zum erfolgreichen vollständigen Produktionsbuild offen.
+**Status:** Phase 0 und Phase 1 sind abgeschlossen. Der Nutzer meldet einen erfolgreichen vollständigen Produktionsbuild. Phase 2 ist dokumentiert, aber noch nicht begonnen.
 
 ## Verbindliche Reihenfolge
 
@@ -42,7 +42,7 @@ Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapte
 3. **Lokaler Adapter** in `src/domain/localAdapter.ts`: bestehende App-localStorage-Keys sowie die Konfigurations- und Datei-IndexedDB lesen; Domain-Daten in der getrennten Datenbank `self-marketing-domain` speichern.
 4. **Verlustfreie Migration** in `src/domain/migration.ts`: stabile IDs und Beziehungen projizieren; zusätzlich sämtliche gelesenen lokalen Werte als Legacy-Payload erhalten. Migration ist explizit aufzurufen, wiederholbar und schreibt Records, Legacy-Payloads und Manifest in einer IndexedDB-Transaktion. Quelldaten werden nicht gelöscht oder geändert.
 5. **Legacy-Inhalte erhalten:** `Übergeben` bleibt der Ideenstatus; es entsteht kein automatischer Master Content. Alte Artefakte behalten ihren direkten Idea-/Topic-Ursprung. Asset-Metadaten verweisen auf die bisherige Datei-ID, Binärdaten bleiben in `self-marketing-files`.
-6. **Technische Prüfung:** isolierte Migrationsfixture und TypeScript-Prüfung; der vollständige Produktionsbuild ist zusätzlich zwingendes Abnahmekriterium. Der Build ist in der aktuellen Ausführungsumgebung noch nicht erfolgreich abgeschlossen (Details in diesem Dokument).
+6. **Technische Prüfung:** isolierte Migrationsfixture und TypeScript-Prüfung; der vollständige Produktionsbuild ist zusätzlich zwingendes Abnahmekriterium. Der Nutzer meldet den erfolgreichen Build am Mac (Details in diesem Dokument).
 
 ### Akzeptanzkriterien Phase 1
 
@@ -59,7 +59,33 @@ Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapte
 11. Die portable Phase-0-Sicherung wurde mit isolierten Daten auf Records, Beziehungen, IDs, Binärdateien, Prüfsummen und Rollback geprüft. Der Nutzer hat den persönlichen Export außerhalb des Repositories bestätigt und den separaten Safari-Profil-Restore-Test ausdrücklich als Risiko akzeptiert.
 12. `npm run build` bzw. die äquivalente vollständige TypeScript- und Vite-Produktionsprüfung läuft erfolgreich.
 
-Die Phase-1-Migration wurde mit isolierten Testdaten auf stabile IDs, Quell- und Themenbeziehungen, Legacy-Artefakt-Ursprung, unveränderte `Übergeben`-Ideen, File-IDs und Wiederholbarkeit geprüft. Der TypeScript-Compiler meldet keine Fehler. Der Produktionsbuild wurde mit der mitgelieferten Node-Laufzeit gestartet, scheitert jedoch beim Laden des nativen Rollup-Moduls an einer macOS-Code-Signaturabweichung (`different Team IDs`). Das ist keine bestätigte Buildfreigabe. Bis der vollständige Build in einer regulären Projektumgebung erfolgreich ist, gilt Phase 1 als implementiert, aber nicht abschließend abgenommen. Phase 2 bleibt gesperrt.
+### Abschlussprüfung Phase 1
+
+| # | Kriterium | Ergebnis und Nachweis |
+|---|---|---|
+| 1 | Stabile IDs, Zeitstempel und Statusfelder nach Bedarf | **Erfüllt.** Gemeinsame Record-Metadaten und erforderliche Statusfelder für Ideen, Master Contents, Artefakte, Publikationen und Profile. |
+| 2 | Idee bleibt eigenständig abrufbar | **Erfüllt.** `IdeaRepository` bietet `get` und `list` unabhängig von verknüpften Records. |
+| 3 | Master Content mit wenigen Kernfeldern und optionalen Abschnitten | **Erfüllt.** Titel, Profil-ID und zentrale Aussage sind einzeln modelliert; `sections` ist flexibel und leer möglich. |
+| 4 | Eine Idee je Master Content, mehrere Master Contents; Artefakte mit Profilbezug | **Erfüllt auf Modellebene.** Jeder Master Content trägt eine einzelne `ideaId` und `primaryBrandProfileId`; Artefakte besitzen einen Master-Content-Ursprung und eine Profilreferenz. |
+| 5 | Globale Quellen und getrennte Asset-Metadaten/Binärdaten | **Erfüllt.** Quellen erhalten stabile IDs; Assets referenzieren bestehende Blob-IDs in `self-marketing-files`. |
+| 6 | Chat und strukturiertes Ergebnis getrennt, gleicher Owner und Prozessstufe | **Erfüllt auf Modellebene.** Conversation enthält Owner und Stage; Messages sind separate Records und verweisen auf die Conversation. |
+| 7 | Bestehende localStorage-/IndexedDB-Daten und Beziehungen bleiben erhalten | **Erfüllt durch nicht-destruktive Migration.** Legacy-Payloads werden mitgeführt, Datei-Binärdaten verbleiben in der Ursprungsdatenbank. Die Migration wurde nicht auf den persönlichen Safari-Datenbestand ausgeführt. |
+| 8 | Keine automatische Umdeutung von `Übergeben` oder Legacy-Artefakten | **Erfüllt und mit isolierter Fixture geprüft.** Es wird kein Master Content abgeleitet; direkte Idea-/Topic-Herkunft bleibt erhalten. |
+| 9 | Wiederholbare Migration ohne Teilbestand und ohne Quelllöschung | **Erfüllt.** Atomare IndexedDB-Transaktion; identischer Quellbestand führt zum No-op, geänderter Quellbestand wird ohne Überschreiben abgewiesen. |
+| 10 | Persistenz ist über austauschbare Interfaces gekapselt | **Erfüllt.** Asynchrone Repository-Verträge und lokaler Adapter; bestehende App-Speicher bleiben über ihre vorhandenen Storage-Module gekapselt. |
+| 11 | Backup-/Restore-Prüfung und persönliche Sicherung | **Erfüllt mit akzeptierter Einschränkung.** Isolierte Tests decken IDs, Beziehungen, Binärdaten und Rollback ab. Persönliches Backup ist laut Nutzer extern gesichert; separater Safari-Profil-Restore wurde bewusst ausgelassen. |
+| 12 | Vollständiger Produktionsbuild | **Erfüllt laut Nutzer.** Node.js 26.15.0, npm 11.21.3, TypeScript-Prüfung erfolgreich, Vite 6.4.6, 1.619 Module, 798 ms, keine Fehler. |
+
+Der Build wurde vom Nutzer im Projektverzeichnis ausgeführt und gemeldet; Codex hat ihn in dieser Ausführung nicht erneut gestartet. Die persönlichen Browserdaten wurden nicht migriert oder verändert. Damit ist Phase 1 abgeschlossen. Phase 2 bleibt bis zu einem gesonderten Startauftrag unberührt.
+
+## Phase 2 – geplanter Umfang, noch nicht begonnen
+
+1. Repository-Ansicht als Einstieg in Ideen und verknüpfte Arbeitsergebnisse; Ideen bleiben über alle Entwicklungsstufen sichtbar.
+2. Gemeinsamer Idea Workspace mit dauerhaft sichtbarer Lifecycle-Navigation zu mehreren Master Contents, Artefakten und Publikationen.
+3. Chat und bearbeitbares strukturiertes Ergebnis bleiben getrennte, unmittelbar verbundene Bereiche desselben Owners und derselben Prozessstufe.
+4. Vorhandene Komponenten und Gestaltung schrittweise an die neuen Repository-Verträge anbinden; keine KI-Anbindung in Phase 2.
+
+Phase 2 wurde nicht gestartet. Änderungen an Oberfläche, Navigation oder Anwendungsfunktionen sind in diesem Auftrag nicht enthalten.
 
 ## Phase 4 – verbindlicher erster KI-Anwendungsfall
 

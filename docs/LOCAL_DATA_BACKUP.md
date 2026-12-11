@@ -48,7 +48,7 @@ Der Backup-Dienst wurde außerhalb des Safari-Profils mit künstlichen lokalen D
 - Eine geänderte Binärdatei wurde wegen nicht passender Prüfsumme vor dem Schreiben abgewiesen.
 - Ein simulierter Schreibfehler führte zur automatischen Rücksicherung des vorherigen Testbestands.
 
-Der Test lief gegen vollständig isolierte Fake-Stores und verwendete keine produktiven Browserdaten. Für Phase 1 ist ein vollständiger Produktionsbuild als Abschlussprüfung vorgeschrieben. Die TypeScript-Prüfung läuft fehlerfrei; der Vite-Build konnte in dieser Ausführungsumgebung wegen einer macOS-Code-Signaturabweichung des nativen Rollup-Moduls nicht fertiggestellt werden. Der Phase-1-Status dazu steht in `DEVELOPMENT_PLAN.md`.
+Der Test lief gegen vollständig isolierte Fake-Stores und verwendete keine produktiven Browserdaten. Der Nutzer meldet für Phase 1 einen erfolgreichen vollständigen Produktionsbuild: Node.js 26.15.0, npm 11.21.3, TypeScript-Prüfung erfolgreich, Vite 6.4.6, 1.619 Module in 798 ms, ohne Fehler. Codex hat den Build nicht erneut ausgeführt; die Angaben sind im [Entwicklungsplan](DEVELOPMENT_PLAN.md) festgehalten.
 
 ## Phase-0-Abschluss und akzeptierte Einschränkung
 

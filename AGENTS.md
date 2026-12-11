@@ -1,6 +1,6 @@
 # Self-Marketing OS – Arbeitsgrundlage für Codex
 
-Die Produktentscheidungen und Reihenfolge sind bestätigt. Phase 0 ist freigegeben; Phase 1 ist implementiert, aber erst nach erfolgreichem vollständigen Produktionsbuild abschließend abgenommen. Phase 2 hat noch nicht begonnen. Vor jeder Anwendungscodeänderung zuerst die maßgebliche Projektdokumentation lesen:
+Die Produktentscheidungen und Reihenfolge sind bestätigt. Phase 0 und Phase 1 sind abgeschlossen; der Nutzer hat den vollständigen Produktionsbuild erfolgreich gemeldet. Phase 2 hat noch nicht begonnen. Vor jeder Anwendungscodeänderung zuerst die maßgebliche Projektdokumentation lesen:
 
 - [Produktspezifikation](docs/PRODUCT_SPEC.md)
 - [Architektur](docs/ARCHITECTURE.md)
@@ -25,6 +25,6 @@ Die Dokumentation unterscheidet verbindliche Anforderungen von Vorschlägen und 
 - Quellen und Assets sind global referenzierbar. Vorhandene lokale Binärspeicherung kann weiterverwendet werden.
 - Agentenprofile enthalten keine redundanten Markeninhalte und definieren nicht den Workflow oder das zentrale Datenmodell.
 - Erste echte KI-Anbindung ist Phase 4; Provider, Modell und Architektur sind einem separaten Auftrag vorbehalten.
-- Phasen in `docs/DEVELOPMENT_PLAN.md` strikt einhalten. Phase 2 erst nach erfolgreichem Produktionsbuild und Phase-1-Abnahme beginnen.
+- Phasen in `docs/DEVELOPMENT_PLAN.md` strikt einhalten. Phase 2 nicht ohne gesonderten Startauftrag beginnen.
 - Git-Commits und Pushes führt der Nutzer manuell durch. Keine Umgehung der `.git`-Schreibbeschränkung; nach jeder Phase konkrete Terminalbefehle nennen.
 - `docs/agent-configuration.md` beschreibt den Bestand und ist kein Zielbild für das spätere Agentenmodell.
