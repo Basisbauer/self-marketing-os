@@ -8,21 +8,22 @@ Git soll Quellcode, Abhängigkeitssperre, Konfiguration ohne Geheimnisse und die
 
 Browserdaten liegen außerhalb des Projektordners und werden nicht durch Git oder `.gitignore` gesichert. Siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md).
 
-## Einrichtungsstatus
+## Tatsächlicher Einrichtungsstatus
 
-Git ist lokal installiert, aber es gibt keine globale `user.name`- oder `user.email`-Konfiguration. Die gewünschte Commit-Identität wurde vom Nutzer bereitgestellt und soll ausschließlich lokal für dieses Projekt konfiguriert werden. GitHub CLI (`gh`) ist nicht installiert und es wurde keine GitHub-Anmeldung gefunden.
+- Das lokale Repository ist initialisiert. `main` ist der Hauptbranch.
+- Der initiale Commit ist `82162fb` (`Initial baseline before architecture refactoring`).
+- `origin` verweist auf `https://github.com/Basisbauer/self-marketing-os.git`.
+- Der Entwicklungsbranch `feature/repository-architecture` existiert lokal und verfolgt `origin/feature/repository-architecture`.
+- Zum Prüfzeitpunkt zeigen `main`, `feature/repository-architecture`, `origin/main` und `origin/feature/repository-architecture` auf den initialen Commit `82162fb`.
+- Der aktive Branch ist `feature/repository-architecture`. Vor dieser Dokumentationsaktualisierung war der Arbeitsbaum sauber; aktuell ist nur diese Datei geändert.
+- Das Refactoring wurde noch nicht begonnen.
 
-Der Nutzer hat `https://github.com/Basisbauer/self-marketing-os.git` als gewünschtes privates Remote benannt. Die Privacy-Einstellung des Repositories konnte mangels GitHub-Authentifizierung noch nicht geprüft werden. Der Projektordner ist durch die aktuelle Ausführungsumgebung für Schreibzugriffe auf `.git` gesperrt; `git init -b main` konnte deshalb nicht ausgeführt werden. Es gibt noch keinen initialen Commit, kein `origin` und keinen Branch `feature/repository-architecture`.
+## Schreibrechte in der aktuellen Codex-Ausführung
 
-Die Vertraulichkeitsprüfung der Projektdateien ergab keine erkannten API-Schlüssel, Zugangsdaten, Environment-Dateien, Kundendaten oder vertraulichen Unternehmensinformationen. In `src/components/Sidebar.tsx` war der persönliche Vorname als UI-Platzhalter hinterlegt; die nicht-funktionale Anzeige wurde auf „Profil“ neutralisiert. Das Projekt enthält außerdem generische Beispieldatensätze.
+Git-Metadaten und Status lassen sich lesen, aber `.git` ist in dieser Ausführung nicht beschreibbar. Ein unveränderlicher Schreibtest in `.git` ist fehlgeschlagen. Daher kann Codex die Git-Indexdatei oder Referenzen aktuell nicht aktualisieren. Die Änderung an dieser Dokumentation bleibt bis zur Wiederherstellung der Schreibrechte eine nicht committete Worktree-Änderung.
 
-Sobald Schreibzugriff auf `.git` möglich ist, ist die vorgesehene Reihenfolge:
+## Sicherheit und Browserdaten
 
-1. `gh auth login --web --git-protocol https` ausführen und die angezeigte Anmeldung im Browser abschließen; anschließend `gh auth status` prüfen.
-2. `gh repo view Basisbauer/self-marketing-os --json visibility -q .visibility` ausführen und nur fortfahren, wenn `PRIVATE` zurückkommt.
-3. Repository mit `git init -b main` initialisieren und Commit-Name sowie Commit-E-Mail mit `git config --local user.name` und `git config --local user.email` konfigurieren.
-4. Projektdateien stagen, `git diff --cached --check` sowie die vertraulichen Inhalte der gestagten Dateien prüfen und den initialen Commit erstellen.
-5. Das Remote als `origin` eintragen und mit `git ls-remote origin` prüfen, ob bereits Remote-Inhalte existieren, bevor ein Push erwogen wird.
-6. `feature/repository-architecture` von `main` abzweigen.
+Die Einrichtung und der Push wurden außerhalb von Codex abgeschlossen. Die Remote-URL ist eingetragen. Browserdaten liegen außerhalb des Projektordners und sind nicht Bestandteil des Git-Repositories. Siehe [LOCAL_DATA_BACKUP.md](LOCAL_DATA_BACKUP.md) für Speicherorte, den begrenzten Konfigurationsexport und separate Sicherungswege.
 
-Ein erster Push wurde noch nicht ausgeführt oder autorisiert. Zugangsdaten gehören nicht in die Remote-URL oder Projektdateien.
+Zugangsdaten gehören nicht in die Remote-URL oder Projektdateien. Änderungen an der Repository-Architektur beginnen erst nach ausdrücklicher Freigabe der Spezifikation und des Plans.
