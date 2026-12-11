@@ -3,6 +3,8 @@
 **Stand:** 11. Dezember 2026  
 **Status:** Produktentscheidungen und Lifecycle-Anforderung bestätigt.
 
+**Umsetzungsstand:** Phase 2 bietet Repository-Suche und Statusfilter, Lifecycle-Navigation sowie parallele Dialog-/Ergebnisbereiche. Anlegen neuer Master Contents, ausgebautes Filtern nach vorhandenen Folgeobjekten und die vollständige Ideenbank-Bedienung liegen in den dafür vorgesehenen späteren Phasen; es wird hier kein fertiger Agentenworkflow vorgetäuscht.
+
 ## Hauptnavigation
 
 - Dashboard

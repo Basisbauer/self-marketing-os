@@ -24,9 +24,10 @@ interface Props {
   onChange: (change: (idea: Idea) => Idea) => void; onDelete: () => void;
   workshop: boolean;
   config?: Configuration; onRework: () => void;
+  onOpenWorkspace: () => void;
 }
 
-export function Detail({ idea, topics, visible, expanded, onToggleExpanded, onClose, onChange, onDelete, workshop, config, onRework }: Props) {
+export function Detail({ idea, topics, visible, expanded, onToggleExpanded, onClose, onChange, onDelete, workshop, config, onRework, onOpenWorkspace }: Props) {
   const formId = useId();
   const [links, setLinks] = useState<LinkRow[]>(() => idea.links.map(value => ({ id: crypto.randomUUID(), value })));
   const [imageFields, setImageFields] = useState<string[]>([]);
@@ -148,6 +149,7 @@ export function Detail({ idea, topics, visible, expanded, onToggleExpanded, onCl
         {error && <p className="error" role="alert">{error}</p>}
       </div>
       <footer className="detail-actions">
+        <button className="secondary" type="button" onClick={onOpenWorkspace}>Idea Workspace</button>
         <button className="secondary" type="button" disabled={!config} onClick={onRework}>Weiterverarbeiten <ArrowRight size={15} /></button>
         <button className="secondary topic-delete" type="button" disabled={uploading} onClick={() => {
           if (window.confirm(`„${idea.title.trim() || 'Ohne Titel'}“ wirklich löschen?`)) onDelete();

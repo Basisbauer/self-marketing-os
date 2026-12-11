@@ -41,19 +41,29 @@
 - Datenmodelle, aktuelle Browser-Schlüssel und Migrationsrisiken sind dokumentiert.
 - Backup/Restore ist unter Einstellungen implementiert und mit isolierten Daten auf localStorage, mehreren IndexedDB-Datenbanken, Binärdateien, IDs/Beziehungen, Prüfsummenfehlern und Rollback geprüft.
 - Der Nutzer bestätigt Export und geschützte Ablage der tatsächlichen Daten außerhalb von Git. Die separate Safari-Profil-Restore-Probe wird bewusst ausgelassen; der Nutzer akzeptiert dieses Restrisiko.
-- Phase 1 ist abgeschlossen; Ergebnis und Kriterienprüfung stehen in `docs/DEVELOPMENT_PLAN.md`. Phase 2 hat nicht begonnen.
+- Phase 1 ist abgeschlossen; Ergebnis und Kriterienprüfung stehen in `docs/DEVELOPMENT_PLAN.md`.
 
 ## Phase 1 – Abschluss
 
 - Versioniertes Domänenmodell, asynchrone Repository-Verträge, lokaler Persistenzadapter und nicht-destruktive Migration sind implementiert.
 - Der Nutzer meldet den erfolgreichen Produktionsbuild mit Node.js 26.15.0, npm 11.21.3 und Vite 6.4.6; TypeScript-Prüfung erfolgreich, 1.619 Module in 798 ms, keine Fehler.
 - Die Akzeptanzkriterien sind einzeln in `docs/DEVELOPMENT_PLAN.md` geprüft und als erfüllt dokumentiert. Die Migration wurde nicht auf persönlichen Safari-Daten ausgeführt.
-- Der Nutzer hat Commit `fada9d1` erstellt und auf den Entwicklungsbranch gepusht. Phase 2 bleibt unbegonnen.
+- Der Nutzer hat Commit `fada9d1` erstellt und auf den Entwicklungsbranch gepusht.
+
+## Phase 2 – Abschluss
+
+- Repository-Navigation mit Suche/Statusfilter sowie gemeinsamer Idea Workspace mit dauerhaft sichtbarer Lifecycle-Navigation implementiert.
+- Dialog und direkt editierbares Ergebnis werden parallel gezeigt. Conversation/Message-Daten laufen über die Phase-1-Repository-Schnittstellen; bestehende Profile werden aus der Brand Foundation bezogen.
+- Mehrere Master Contents, Content Artifacts und Publications je Idee werden als getrennte Lifecycle-Einträge dargestellt. Legacy-Artefakte behalten ihren ursprünglichen direkten Ideenbezug.
+- Migration bleibt explizit und nicht-destruktiv. Persönliche Browserdaten wurden nicht gelesen oder verändert.
+- `npm run build` in dieser Ausführung erfolgreich: TypeScript ohne Fehler, Vite 6.4.6, 1.625 Module, 834 ms.
+- Interaktiver Browser-Smoke-Test war wegen `listen EPERM` beim Starten des lokalen Dev-Servers nicht möglich; die Einschränkung ist im Entwicklungsplan dokumentiert.
+- Phase 3 wurde nicht begonnen.
 
 ## Noch offene technische Entscheidungen
 
 - KI-Provider, Modell und technische KI-Architektur (separater Auftrag vor Phase 4).
-- Phase 2 – Umsetzung erst nach gesondertem Startauftrag.
+- Vollständige Ideenbank und Nutzungssichten/Filter nach verbundenen Lifecycle-Records (Phase 3).
 - Ziel-Datenbank für eine spätere zentrale und geräteübergreifende Nutzung; nicht Teil von Phase 1.
 - Externe Publishing- und Automationsintegrationen (Phase 8, gesonderte Auswahl).
 

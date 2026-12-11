@@ -1,7 +1,7 @@
 # Datenmodell und Migrationsanforderungen
 
 **Stand:** 11. Dezember 2026  
-**Status:** Produktentscheidungen bestätigt. Kern-Recordtypen, Repository-Verträge, lokaler Adapter und Migration in `src/domain/` sind umgesetzt und Phase 1 ist abgeschlossen. Die tatsächlichen Browserdaten wurden nicht migriert; bestehende App-Speicher bleiben bis zur späteren Anbindung in Phase 2/3 unverändert.
+**Status:** Produktentscheidungen bestätigt. Kern-Recordtypen, Repository-Verträge, lokaler Adapter und Migration in `src/domain/` sind umgesetzt; Phase 1 und Phase 2 sind abgeschlossen. Die tatsächlichen Browserdaten wurden in dieser Ausführung nicht migriert. Die neuen Domain-Ansichten verwenden die Domain-Repositories; bestehende App-Bereiche bleiben bis zu ihrer späteren Umstellung in Phase 3 bei ihren vorhandenen Speicherfacaden.
 
 ## Kernbeziehungen
 
@@ -80,4 +80,4 @@ Bestehender Ideenstatus `Übergeben` darf nicht automatisch ein Master Content e
 
 Vor Migration wird über **Einstellungen → Datensicherung** ein vollständiger, wiederherstellbarer Export aller App-Stores angelegt. Der Migrationslauf muss schema-versioniert, wiederholbar oder transaktional und ohne Löschen der Quelle sein. Nach Übernahme werden Counts, IDs, Referenzintegrität und Binärdaten geprüft. Bei Abweichungen wird nicht auf den neuen Bestand umgeschaltet; Wiederherstellung aus dem Backup muss möglich sein.
 
-Die lokale Migration ist ein expliziter Methodenaufruf, nicht Teil des App-Starts. Sie ersetzt atomar nur den separaten Domain-Speicher und hinterlässt alle Legacy-Stores unverändert. Eine erneute Ausführung baut die Projektion mit denselben Record-IDs neu auf. Die App verwendet in dieser Phase weiterhin ihre bisherigen Speicherzugriffe; Umschaltung und Lifecycle-Oberfläche gehören nicht zu Phase 1.
+Die lokale Migration ist ein expliziter Nutzeraufruf über Repository, nicht Teil des App-Starts. Sie schreibt atomar nur in den separaten Domain-Speicher und hinterlässt alle Legacy-Stores unverändert. Eine erneute Ausführung baut die Projektion mit denselben Record-IDs neu auf. Repository und Idea Workspace verwenden die Phase-1-Repository-Verträge. Bestehende Ideenbank- und Einstellungsbereiche verwenden bis Phase 3 weiterhin ihre bisherigen Speicherfacaden; Ideenänderungen im Workspace werden nach erfolgter Migration auch in der Domain-Projektion gespeichert.

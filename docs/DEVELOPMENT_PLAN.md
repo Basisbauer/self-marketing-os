@@ -1,7 +1,7 @@
 # Entwicklungsplan und Phasenstatus
 
 **Stand:** 11. Dezember 2026  
-**Status:** Phase 0 und Phase 1 sind abgeschlossen. Der Nutzer meldet einen erfolgreichen vollständigen Produktionsbuild. Phase 2 ist dokumentiert, aber noch nicht begonnen.
+**Status:** Phase 0, Phase 1 und Phase 2 sind abgeschlossen. Der Phase-2-Produktionsbuild wurde in dieser Umgebung erfolgreich ausgeführt. Phase 3 hat noch nicht begonnen.
 
 ## Verbindliche Reihenfolge
 
@@ -9,7 +9,7 @@
 |---|---|
 | 0 – Versionsverwaltung, Datensicherung, Migrationsvorbereitung | Verlässlicher Quellcode-Stand, separates vollständiges Browserdaten-Backup, Wiederherstellung und Migrationsinventar |
 | 1 – Zentrales Domänenmodell und Persistenzadapter | Fachliche Records und lokale austauschbare Adapter mit verlustfreier Migration |
-| 2 – Repository, Lifecycle-Navigation und gemeinsamer Workspace | Repository-Ansichten und Idea Workspace mit dauerhaft sichtbarem Lifecycle, Chat und Ergebnis |
+| 2 – Repository, Lifecycle-Navigation und gemeinsamer Workspace | Repository-Ansichten und Idea Workspace mit dauerhaft sichtbarem Lifecycle, Chat und Ergebnis — **abgeschlossen** |
 | 3 – Vollständig funktionsfähige Ideenbank | Erfassen, bearbeiten, suchen, filtern, verknüpfen, wieder öffnen und lokal speichern ohne KI |
 | 4 – Erste echte KI-Anbindung für die Ideenbank | Vollständiger Dialog von Interpretation bis dauerhaftem Wiederöffnen |
 | 5 – Themenwerkstatt mit Profilabgleich und Recherche | Master Contents entwickeln, Quellen verbinden und Brand Profile prüfen |
@@ -78,14 +78,43 @@ Ziel: Ein einfaches, verlustfreies Domain Model und ein lokaler Persistenzadapte
 
 Der Build wurde vom Nutzer im Projektverzeichnis ausgeführt und gemeldet; Codex hat ihn in dieser Ausführung nicht erneut gestartet. Die persönlichen Browserdaten wurden nicht migriert oder verändert. Damit ist Phase 1 abgeschlossen. Phase 2 bleibt bis zu einem gesonderten Startauftrag unberührt.
 
-## Phase 2 – geplanter Umfang, noch nicht begonnen
+## Phase 2 – Repository und gemeinsamer Idea Workspace
 
 1. Repository-Ansicht als Einstieg in Ideen und verknüpfte Arbeitsergebnisse; Ideen bleiben über alle Entwicklungsstufen sichtbar.
 2. Gemeinsamer Idea Workspace mit dauerhaft sichtbarer Lifecycle-Navigation zu mehreren Master Contents, Artefakten und Publikationen.
 3. Chat und bearbeitbares strukturiertes Ergebnis bleiben getrennte, unmittelbar verbundene Bereiche desselben Owners und derselben Prozessstufe.
 4. Vorhandene Komponenten und Gestaltung schrittweise an die neuen Repository-Verträge anbinden; keine KI-Anbindung in Phase 2.
 
-Phase 2 wurde nicht gestartet. Änderungen an Oberfläche, Navigation oder Anwendungsfunktionen sind in diesem Auftrag nicht enthalten.
+### Umsetzung
+
+- Die Hauptnavigation enthält ein zentrales **Repository**. Es zeigt alle vorhandenen Ideen, durchsuchbar und nach Ideenstatus filterbar. Von jeder Zeile aus öffnet sich der Idea Workspace.
+- Die bestehenden Ideenbank- und Themenwerkstatt-Detailansichten bieten ebenfalls den direkten Einstieg in den Workspace.
+- Der Idea Workspace zeigt dauerhaft die Idee sowie sämtliche verknüpften Master Contents, Content Artifacts und Publications. Die Listen sind nicht auf ein Ergebnis je Stufe begrenzt; Legacy-Artefakte mit direktem Ideenbezug bleiben als solche verknüpft.
+- Der Workspace verwendet eine Lifecycle-Leiste links, den Dialog in der Mitte und ein direkt editierbares Arbeitsergebnis rechts. Auf schmalen Displays werden die Bereiche gestapelt.
+- Dialoge und Nachrichten werden als getrennte Records über `ConversationRepository` und `MessageRepository` gespeichert. Es wird keine KI-Ausgabe vorgetäuscht; der Chat ist als nutzbare lokale Gesprächsnotiz gekennzeichnet, bis Phase 4 eine echte KI-Anbindung erhält.
+- Bestehende Ideen werden im bisherigen localStorage weitergeführt. Änderungen an Ideen werden zusätzlich über den Phase-1-Adapter gespeichert, sobald die ausdrücklich nutzergestartete Migration erfolgt ist. Master Contents, Artefakte und Publikationen werden über ihre Domain-Repositories gelesen und bearbeitet.
+- Brand-Profile-Auswahl im Master-Content-Ergebnis verwendet die vorhandene Brand Foundation. Themen- und Asset-Verwaltung werden nicht dupliziert.
+- Der erste Aufruf der Repository-Seite startet keine Migration automatisch. Der Nutzer kann die Datenübernahme bewusst starten; die vorhandenen Browser-Speicher bleiben unangetastet.
+
+### Akzeptanzkriterien Phase 2
+
+| # | Kriterium | Ergebnis und Nachweis |
+|---|---|---|
+| 1 | Zentrales Repository ist als eigener Arbeitsbereich erreichbar | **Erfüllt.** Neue Repository-Navigation und Such-/Statusfilter, die alle aktuellen Ideen auflisten. |
+| 2 | Idee bleibt über den gesamten Lifecycle erreichbar | **Erfüllt.** Jede Idee ist über Repository, Ideenbank/Detail und Workspace-Lifecycle erreichbar. |
+| 3 | Workspace zeigt Idee und alle verknüpften Ergebnisse über Stufen hinweg | **Erfüllt.** Master Contents, Artefakte und Publikationen werden je Idee gruppiert; mehrere Einträge je Typ werden als eigene Navigationseinträge dargestellt. |
+| 4 | Chat und strukturiertes Ergebnis sind parallel und getrennt nutzbar | **Erfüllt.** Dreispaltiger Workspace; Chatdaten werden separat und mit Owner/Stufe gespeichert. |
+| 5 | Ergebnis ist direkt editierbar und lokale Änderungen werden gespeichert | **Erfüllt.** Idee wird in bestehendem Speicher und nach Migration über den Domain-Adapter persistiert; andere vorhandene Domänenrecords werden direkt über die passenden Repositories gespeichert. |
+| 6 | Brand Profile kommen aus der zentralen Brand Foundation | **Erfüllt.** Master-Content-Profilwahl greift auf vorhandene aktive Profile der Konfiguration zu. |
+| 7 | Bestehende Daten und Einstellungen bleiben erhalten; Migration bleibt kontrolliert | **Erfüllt.** Keine Migration beim Start. Der explizite Phase-1-Migrationsaufruf kopiert in den getrennten Domain-Speicher und löscht keine Legacy-Daten. Änderungen der bisherigen Bereiche nutzen weiter ihre bestehenden Speicherfacaden. |
+| 8 | Keine KI, Phase 3 oder umfassende Agentenkonfiguration vorgezogen | **Erfüllt.** Kein KI-Service oder neues Master-Content-/Publishing-Erstellverfahren implementiert; Phase 3 wurde nicht begonnen. |
+| 9 | Vollständiger TypeScript- und Produktionsbuild | **Erfüllt.** `npm run build`: TypeScript ohne Fehler; Vite 6.4.6, 1.625 Module, Build in 834 ms. |
+
+### Abschluss und Grenzen
+
+Der Produktionsbuild lief in dieser Codex-Ausführung erfolgreich. Ein interaktiver Browser-Smoke-Test war nicht möglich: Der lokale Dev-Server konnte in der Umgebung wegen `listen EPERM` keinen Port öffnen. Die persönlichen Safari-Daten wurden nicht geöffnet, migriert oder verändert. Vor Nutzung der neuen Domain-Ansichten auf dem eigenen Browserbestand kann der Nutzer die unter Einstellungen → Datensicherung erstellte Sicherung beibehalten und die Datenübernahme im Repository bewusst starten.
+
+Phase 2 ist abgeschlossen. Phase 3 ist nicht begonnen und benötigt einen eigenen Startauftrag.
 
 ## Phase 4 – verbindlicher erster KI-Anwendungsfall
 

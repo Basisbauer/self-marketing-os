@@ -28,6 +28,11 @@ import { ReworkDialog } from './rework/ReworkDialog';
 import { ReworkDrafts } from './rework/ReworkDrafts';
 import { resultKey, reworkResults, type ReworkDraft, type ReworkOrigin } from './rework/model';
 import { readStored, saveFiles, useStored } from './storage';
+import { LocalPersistenceAdapter } from './domain/localAdapter';
+import { domainArtifactToLegacy, ideaToDomain } from './domain/bridge';
+import type { DomainManifest } from './domain/model';
+import { Repository } from './components/Repository';
+import { IdeaWorkspace } from './components/IdeaWorkspace';
 
 function suggestTopic(input: string, topics: string[]) {
   const searchable = input.toLocaleLowerCase('de');
@@ -54,9 +59,13 @@ function initialWorkspace(): WorkspaceData {
 }
 
 function App() {
+  const adapter = useMemo(() => new LocalPersistenceAdapter(), []);
   const [{ ideas, topics }, setWorkspace] = useStored('self-marketing-workspace-v2', initialWorkspace);
   const [dark, setDark] = useStored('self-marketing-dark', false);
   const [page, setPage] = useState(0);
+  const [workspaceIdeaId, setWorkspaceIdeaId] = useState<string>();
+  const [manifest, setManifest] = useState<DomainManifest>();
+  const [migrating, setMigrating] = useState(false);
   const [detailId, setDetailId] = useState<string | undefined>(ideas[0]?.id);
   const [detailVisible, setDetailVisible] = useState(false);
   const [detailExpanded, setDetailExpanded] = useState(false);
@@ -72,19 +81,20 @@ function App() {
   const [reworkRequest, setReworkRequest] = useState<{ origin: ReworkOrigin; initialKey?: string }>();
   const [reworkOverview, setReworkOverview] = useState<{ selectedId?: string }>();
   const results = useMemo(() => reworkResults(ideas, artifacts), [ideas, artifacts]);
-  const workshop = page === 2;
+  const workshop = page === 3;
   const transferred = ideas.filter(idea => idea.status === 'Übergeben');
   const idea = (workshop ? transferred : ideas).find(item => item.id === detailId);
-  const showIdeas = page === 1 || workshop;
+  const showIdeas = page === 2 || workshop;
   const fullDetail = showIdeas && Boolean(idea) && detailExpanded;
   const [, DefaultPageIcon] = navigation[page];
   const agents = configuration?.current.agents;
   const pageName = workspaceName(page, agents);
   const eventAgent = configuration && activeWorkspaceAgent(configuration.current, 'events');
-  const agentArea: WorkspaceAgentArea | undefined = workspaceAgentAreas[page - 1];
+  const agentArea: WorkspaceAgentArea | undefined = workspaceAgentAreas[page - 2];
   const pageAgent = agents?.find(agent => agent.area === agentArea);
   const PageIcon = pageAgent ? agentIconComponents[pageAgent.icon] : DefaultPageIcon;
   const displayedDrafts = page === 0 ? reworks : reworks.filter(draft => draft.origin.area === agentArea || draft.targetAgentId === pageAgent?.id);
+  const workspaceIdea = ideas.find(item => item.id === workspaceIdeaId);
 
   function openRework(reference?: ArtifactReference) {
     if (!configuration || !agentArea) return;
@@ -98,6 +108,8 @@ function App() {
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => { void adapter.getManifest().then(setManifest).catch(() => setNotice('Repositorystatus konnte nicht geladen werden.')); }, [adapter]);
 
   function openAgentProfile(agent?: AgentConfiguration, area?: WorkspaceAgentArea) {
     if (!configuration) return;
@@ -136,10 +148,11 @@ function App() {
   }
 
   function navigate(next: number, id?: string) {
+    setWorkspaceIdeaId(undefined);
     setPage(next);
     setSidebarOpen(false);
     setNotice('');
-    setDetailId(id ?? (next === 2 ? transferred[0]?.id : ideas[0]?.id));
+    setDetailId(id ?? (next === 3 ? transferred[0]?.id : ideas[0]?.id));
     setDetailVisible(Boolean(id));
     setDetailExpanded(false);
   }
@@ -150,10 +163,20 @@ function App() {
   }
 
   function updateIdea(id: string, change: (idea: Idea) => Idea) {
-    setWorkspace(current => ({
-      ...current,
-      ideas: current.ideas.map(idea => idea.id === id ? change(idea) : idea),
-    }));
+    const currentIdea = ideas.find(item => item.id === id);
+    if (!currentIdea) return;
+    const updatedIdea = change(currentIdea);
+    setWorkspace(current => {
+      return { ...current, ideas: current.ideas.map(idea => idea.id === id ? updatedIdea : idea) };
+    });
+    if (manifest) void adapter.repositories.ideas.save(ideaToDomain(updatedIdea)).catch(() => setNotice('Änderung konnte nicht im Repository gespeichert werden.'));
+  }
+
+  async function migrateRepository() {
+    setMigrating(true); setNotice('');
+    try { setManifest(await adapter.migrateLegacyData()); setNotice('Die vorhandenen Daten wurden ins Repository übernommen. Die Originaldaten bleiben erhalten.'); }
+    catch (error) { setNotice(error instanceof Error ? error.message : 'Die Datenübernahme ist fehlgeschlagen.'); }
+    finally { setMigrating(false); }
   }
 
   function closeDetails() {
@@ -185,7 +208,7 @@ function App() {
       ...current,
       ideas: [{ ...newIdea, topic: current.topics.includes(proposal.topic) ? proposal.topic : '' }, ...current.ideas],
     }));
-    navigate(1, newIdea.id);
+    navigate(2, newIdea.id);
     setDetailExpanded(true);
     setNotice('Die Idee wurde im Ideenspeicher gespeichert.');
   }
@@ -206,7 +229,7 @@ function App() {
     <Sidebar page={page} onNavigate={navigate} dark={dark} toggleTheme={() => setDark(!dark)} open={sidebarOpen} onClose={() => setSidebarOpen(false)} onHelp={() => setHelp(true)} agents={agents} />
     <div className="workspace">
       <header className="topbar"><button className="icon mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Menü öffnen"><Menu size={21} /></button>
-        <span className="crumb-home">Workspace</span><ChevronRight className="crumb-arrow" size={14} /><span className="crumb-current">{pageName}</span>
+        <span className="crumb-home">Workspace</span><ChevronRight className="crumb-arrow" size={14} /><span className="crumb-current">{workspaceIdea ? 'Idea Workspace' : pageName}</span>
         <span className="grow" />
         {(page === 0 || agentArea) && configuration && displayedDrafts.length > 0 && <button className="icon" type="button"
           aria-label={`Weiterverarbeitungen (${displayedDrafts.length})`} title={`Weiterverarbeitungen (${displayedDrafts.length})`}
@@ -217,17 +240,23 @@ function App() {
         </button>}
       </header>
       <div className={`workspace-body ${showIdeas && idea && !fullDetail ? 'with-detail' : ''}`}>
-        <main className="main" key={page} hidden={fullDetail}>
+        {workspaceIdea && <IdeaWorkspace key={workspaceIdea.id} idea={workspaceIdea} ideas={ideas} topics={topics} configuration={configuration?.current} artifacts={artifacts} adapter={adapter} onBack={() => setWorkspaceIdeaId(undefined)} onUpdateIdea={updateIdea} onUpdateArtifact={record => {
+          const legacy = domainArtifactToLegacy(record);
+          if (legacy) setArtifacts(current => upsert(current, legacy));
+        }} />}
+        <main className="main" key={page} hidden={fullDetail || Boolean(workspaceIdea)}>
           <div className="main-inner">
             <div className="page-title"><span className="page-icon"><PageIcon size={28} strokeWidth={1.8} /></span><div><h1>{pageName}</h1>
-              {page === 1 && <p>Durchsuche und bearbeite deine gespeicherten Ideen.</p>}
+              {page === 1 && <p>Alle Ideen und ihre verknüpften Arbeitsergebnisse an einem Ort.</p>}
+              {page === 2 && <p>Durchsuche und bearbeite deine gespeicherten Ideen.</p>}
               {workshop && <p>Hier findest du deine Ideen für die nächste Ausarbeitung.</p>}</div></div>
             {page === 0 && <Composer onCapture={capture} onStructure={structure} topics={topics} />}
             {notice && <div className="notice" role="status">{notice}<button className="icon" aria-label="Hinweis schließen" onClick={() => setNotice('')}><X size={16} /></button></div>}
+            {page === 1 && <Repository ideas={ideas} manifest={manifest} migrating={migrating} onMigrate={() => void migrateRepository()} onOpen={id => setWorkspaceIdeaId(id)} />}
             {showIdeas && <Library topics={topics} ideas={workshop ? transferred : ideas} selected={idea?.id} onSelect={select} workshop={workshop} />}
             {page === 0 && <section className="summary-grid" aria-label="Themen pro Bereich">
               {([ideas.length, transferred.length, artifacts.length, 0]).map((count, index) => {
-                const destination = index + 1;
+                const destination = [2, 3, 4, 7][index];
                 const [, Icon] = navigation[destination];
                 return <button key={destination} type="button" className="card summary" onClick={() => navigate(destination)}>
                   <Icon size={20} aria-hidden="true" />
@@ -237,16 +266,16 @@ function App() {
                 </button>;
               })}
             </section>}
-            {page === 3 && configuration && <ContentStudio bundle={configuration} ideas={ideas} artifacts={artifacts}
+            {page === 4 && configuration && <ContentStudio bundle={configuration} ideas={ideas} artifacts={artifacts}
               onRework={artifact => openRework(artifact && { artifactId: artifact.id, typeId: 'content-artifact' })}
               onSave={artifact => setArtifacts(current => upsert(current, artifact))} />}
-            {page === 4 && configuration && <section className="card config-panel">
+            {page === 5 && configuration && <section className="card config-panel">
               <h2>Aufgabenkontext</h2>
               <BrandContextFields config={configuration.current} agent={eventAgent} allowMultiple
                 value={eventContext ?? inheritedSelection(configuration.current, eventAgent, emptySelection)} onChange={setEventContext} />
             </section>}
-            {(page === 3 || page === 4) && !configuration && <p role={configError ? 'alert' : 'status'}>{configError || 'Konfiguration wird geladen …'}</p>}
-            {page === 8 && <div className="settings-stack">
+            {(page === 4 || page === 5) && !configuration && <p role={configError ? 'alert' : 'status'}>{configError || 'Konfiguration wird geladen …'}</p>}
+            {page === 9 && <div className="settings-stack">
               <section className="card settings"><h2>Darstellung</h2><label><input type="checkbox" checked={dark} onChange={event => setDark(event.target.checked)} /> Dunkler Modus</label></section>
               <DataBackup />
               <TopicSettings topics={topics} ideas={ideas} onAdd={addTopic} onChange={changeTopic} />
@@ -257,11 +286,12 @@ function App() {
                 onDelete={async id => { await changeAgents(bundle => deleteAgentState(bundle, id)); }} />}
               <ConfigurationSettings topics={topics} bundle={configuration} onUpdate={setConfiguration} loadError={configError} />
             </div>}
-            {page >= 5 && page <= 7 && <div className="card empty">Dieser Bereich ist für einen späteren Ausbauschritt vorgesehen.</div>}
+            {page >= 6 && page <= 8 && <div className="card empty">Dieser Bereich ist für einen späteren Ausbauschritt vorgesehen.</div>}
           </div>
         </main>
-        {showIdeas && idea && <Detail key={idea.id} topics={topics} idea={idea} visible={detailVisible} workshop={workshop} onChange={change => updateIdea(idea.id, change)}
+        {showIdeas && idea && !workspaceIdea && <Detail key={idea.id} topics={topics} idea={idea} visible={detailVisible} workshop={workshop} onChange={change => updateIdea(idea.id, change)}
           config={configuration?.current} onRework={() => openRework({ artifactId: idea.id, typeId: 'idea-record' })}
+          onOpenWorkspace={() => setWorkspaceIdeaId(idea.id)}
           expanded={fullDetail}
           onToggleExpanded={() => {
             setDetailVisible(true);

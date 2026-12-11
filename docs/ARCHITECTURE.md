@@ -1,7 +1,7 @@
 # Zielarchitektur
 
 **Stand:** 11. Dezember 2026  
-**Status:** Architekturentscheidungen bestätigt. Phase 1 mit Domain Types, Repository-Verträgen, lokalem Adapter, nicht-destruktiver Migration und erfolgreichem Produktionsbuild ist abgeschlossen. Phase 2 hat nicht begonnen.
+**Status:** Architekturentscheidungen bestätigt. Phase 1 und Phase 2 sind abgeschlossen. Das Domain Model und die Repository-Verträge sind in Repository-Übersicht und Idea Workspace angebunden. Der Phase-2-Produktionsbuild ist erfolgreich.
 
 ## Prinzipien
 
@@ -48,11 +48,13 @@ Die Sicherung unter Einstellungen verwendet einen eigenständigen Browser-Speich
 - Quellen und Assets sind global referenzierbare Objekte. Binärdaten können vorerst in der bestehenden IndexedDB verbleiben.
 - Bearbeitung eines strukturierten Ergebnisses durch Nutzer oder Agent aktualisiert dasselbe Ergebnisobjekt und dessen Historie; Chat ist nicht der Speicher des Ergebnisses.
 
-## Phase-1-Adapter
+## Persistenzadapter und Phase-2-Anbindung
 
-Die Phase-1-Verträge liegen in `src/domain/repositories.ts`; `LocalPersistenceAdapter` in `src/domain/localAdapter.ts` stellt die asynchronen Repository-Schnittstellen bereit. Er liest den bisherigen Browserbestand für eine explizite Migration und schreibt eine versionierte Projektion in `self-marketing-domain`. Die bestehenden App-Speicherpfade bleiben in dieser Phase für den laufenden Betrieb bestehen und werden nicht automatisch umgeschaltet.
+Die Verträge liegen in `src/domain/repositories.ts`; `LocalPersistenceAdapter` in `src/domain/localAdapter.ts` stellt asynchrone CRUD-Schnittstellen bereit. Er liest den bisherigen Browserbestand für eine explizite Migration und schreibt eine versionierte Projektion in `self-marketing-domain`. Die Migration wird nicht beim App-Start ausgeführt. Die bisherigen localStorage- und Konfigurations-Speicherfacaden bleiben für bestehende Anwendungsbereiche bestehen. Repository und Idea Workspace lesen und schreiben neue Domänenrecords über den Adapter; Ideenänderungen werden in den Domänenspeicher gespiegelt, sobald die Migration bewusst ausgeführt wurde. Quelldaten werden durch die Migration nicht ersetzt.
 
 Der Adaptervertrag führt stabile IDs, Schema-Versionen und atomare Schreibvorgänge. Die Migrationsprojektion bewahrt zusätzlich gelesene Roh-Payloads. Datei-Binärdaten bleiben in der vorhandenen IDB und werden über stabile Blob-Referenzen verknüpft. Es wird kein konkretes späteres Datenbankprodukt vorweggenommen.
+
+Die Oberfläche bleibt während des schrittweisen Übergangs hybrid: Ideen und Einstellungen bleiben in den bestehenden Speicherfacaden sichtbar; Master Contents, Content Artifacts, Publications und Workspace-Dialoge verwenden die Domain-Repositories. Eine vollständige Umstellung der Ideenbank ist Phase 3.
 
 ## Agenten- und KI-Grenze
 
